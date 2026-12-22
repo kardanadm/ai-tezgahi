@@ -43,9 +43,7 @@ fun getModule8Lesson(lang: AppLang): ModuleLesson = when (lang) {
         ),
         presets = listOf(
             "Aday Cevap Üret" to "Müşteri sorusu: 'Siparişim 3 gündür gelmedi, paramı iade edin.' Nazik ama en fazla 30 kelimelik bir destek cevabı yaz.",
-            "Hakem Denetimi" to "KRİTERLER: (1) Özür dilemeli, (2) En fazla 30 kelime olmalı, (3) Sipariş numarası istemeli.
-ADAY CEVAP: 'Merhaba, gecikme için üzgünüz. Hemen kontrol edebilmemiz için sipariş numaranızı paylaşabilir misiniz?'
-Bu cevabı kriterlere göre puanla.",
+            "Hakem Denetimi" to "KRİTERLER: (1) Özür dilemeli, (2) En fazla 30 kelime olmalı, (3) Sipariş numarası istemeli.\nADAY CEVAP: 'Merhaba, gecikme için üzgünüz. Hemen kontrol edebilmemiz için sipariş numaranızı paylaşabilir misiniz?'\nBu cevabı kriterlere göre puanla.",
             "Maliyet Optimizasyonu" to "Günde 10.000 kısa müşteri yorumunu 'Olumlu / Olumsuz / Nötr' olarak sınıflandıracağız. Maliyeti %70 düşürmek için 3 somut mühendislik önlemi yaz."
         ),
         toggleLabel = "Sıkı Hakem Cetveli (Rubric Modu)",
@@ -94,9 +92,7 @@ Bu cevabı kriterlere göre puanla.",
         ),
         presets = listOf(
             "Candidate Reply" to "Customer: 'My order is 3 days late, refund me.' Write a polite reply under 30 words.",
-            "Judge Audit" to "CRITERIA: (1) Apologizes, (2) Under 30 words, (3) Asks for order ID.
-CANDIDATE: 'Hi, sorry for the delay. Could you share your order number so we can look into it right away?'
-Grade this reply.",
+            "Judge Audit" to "CRITERIA: (1) Apologizes, (2) Under 30 words, (3) Asks for order ID.\nCANDIDATE: 'Hi, sorry for the delay. Could you share your order number so we can look into it right away?'\nGrade this reply.",
             "Cost Optimization" to "We classify 10,000 short reviews per day into Positive/Negative/Neutral. Give 3 concrete engineering changes to cut API cost by 70%."
         ),
         toggleLabel = "Strict Grading Rubric (Judge Mode)",
@@ -145,9 +141,7 @@ Grade this reply.",
         ),
         presets = listOf(
             "Ответ кандидата" to "Клиент: «Заказ опаздывает на 3 дня, верните деньги». Напиши вежливый ответ до 30 слов.",
-            "Аудит судьи" to "КРИТЕРИИ: (1) Есть извинение, (2) До 30 слов, (3) Запрошен номер заказа.
-ОТВЕТ: «Здравствуйте, извините за задержку. Подскажите номер заказа, чтобы мы сразу проверили статус.»
-Оцени ответ.",
+            "Аудит судьи" to "КРИТЕРИИ: (1) Есть извинение, (2) До 30 слов, (3) Запрошен номер заказа.\nОТВЕТ: «Здравствуйте, извините за задержку. Подскажите номер заказа, чтобы мы сразу проверили статус.»\nОцени ответ.",
             "Оптимизация цены" to "Мы классифицируем 10 000 отзывов в день (Позитив/Негатив/Нейтрально). Дай 3 инженерных шага, чтобы снизить расходы API на 70%."
         ),
         toggleLabel = "Строгий чек-лист судьи (Rubric)",
