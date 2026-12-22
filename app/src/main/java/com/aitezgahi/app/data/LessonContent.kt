@@ -23,7 +23,11 @@ data class ModuleLesson(
     val pitfalls: List<String>,
     val missions: List<LabMission>,
     val tutorSystemPrompt: String,
-    val tutorQuickPrompts: List<String>
+    val tutorQuickPrompts: List<String>,
+    val presets: List<Pair<String, String>> = emptyList(),
+    val toggleLabel: String = "",
+    val toggleSystemPrompt: String = "",
+    val glossaryIds: List<String> = emptyList()
 )
 
 fun getModule1Lesson(lang: AppLang): ModuleLesson = when (lang) {

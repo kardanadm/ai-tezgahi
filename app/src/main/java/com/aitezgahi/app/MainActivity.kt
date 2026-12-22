@@ -82,6 +82,28 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
                         onOpenGlossary = openGlossary,
                         onBack = { activeModuleId = null }
                     )
+                    2, 3, 4, 5, 6, 7, 9 -> {
+                        val lesson = when (activeModuleId) {
+                            2 -> getModule2Lesson(lang)
+                            3 -> getModule3Lesson(lang)
+                            4 -> getModule4Lesson(lang)
+                            5 -> getModule5Lesson(lang)
+                            6 -> getModule6Lesson(lang)
+                            7 -> getModule7Lesson(lang)
+                            else -> getModule9Lesson(lang)
+                        }
+                        UniversalLessonScreen(
+                            lesson = lesson,
+                            isWide = isWide,
+                            lang = lang,
+                            strings = strings,
+                            engineConfig = engineConfig,
+                            client = client,
+                            glossary = curriculum.glossary,
+                            onOpenGlossary = openGlossary,
+                            onBack = { activeModuleId = null }
+                        )
+                    }
                     else -> activeModuleId = null
                 }
             } else if (isWide) {

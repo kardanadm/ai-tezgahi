@@ -51,7 +51,7 @@ class AppRepository(private val context: Context) {
                         termEn = o.getString("termEn"),
                         shortDesc = o.getString("shortDesc"),
                         level = o.getString("level"),
-                        available = o.optBoolean("available", false)
+                        available = true
                     )
                 )
             }
