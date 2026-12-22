@@ -60,6 +60,8 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             val isWide = maxWidth >= 800.dp
 
+            var openModule8SpecialLab by remember { mutableStateOf(false) }
+
             if (activeModuleId != null) {
                 when (activeModuleId) {
                     1 -> Module1LessonScreen(
@@ -72,16 +74,36 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
                         onOpenGlossary = openGlossary,
                         onBack = { activeModuleId = null }
                     )
-                    8 -> Module8EvalScreen(
-                        isWide = isWide,
-                        lang = lang,
-                        strings = strings,
-                        engineConfig = engineConfig,
-                        client = client,
-                        glossary = curriculum.glossary,
-                        onOpenGlossary = openGlossary,
-                        onBack = { activeModuleId = null }
-                    )
+                    8 -> if (openModule8SpecialLab) {
+                        Module8EvalScreen(
+                            isWide = isWide,
+                            lang = lang,
+                            strings = strings,
+                            engineConfig = engineConfig,
+                            client = client,
+                            glossary = curriculum.glossary,
+                            onOpenGlossary = openGlossary,
+                            onBack = { openModule8SpecialLab = false }
+                        )
+                    } else {
+                        val specialBtn = when (lang) {
+                            AppLang.TR -> "Özel Hakem & Maliyet Tezgâhını Aç →"
+                            AppLang.EN -> "Open Dedicated Judge & Cost Lab →"
+                            AppLang.RU -> "Открыть стенд судьи и стоимости →"
+                        }
+                        UniversalLessonScreen(
+                            lesson = getModule8Lesson(lang),
+                            isWide = isWide,
+                            lang = lang,
+                            strings = strings,
+                            engineConfig = engineConfig,
+                            client = client,
+                            glossary = curriculum.glossary,
+                            onOpenGlossary = openGlossary,
+                            onBack = { openModule8SpecialLab = false; activeModuleId = null },
+                            extraLabAction = specialBtn to { openModule8SpecialLab = true }
+                        )
+                    }
                     2, 3, 4, 5, 6, 7, 9 -> {
                         val lesson = when (activeModuleId) {
                             2 -> getModule2Lesson(lang)

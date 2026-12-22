@@ -39,7 +39,8 @@ fun UniversalLessonScreen(
     client: AiEngineClient,
     glossary: List<GlossaryTerm>,
     onOpenGlossary: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    extraLabAction: Pair<String, () -> Unit>? = null
 ) {
     val context = LocalContext.current
     var fullLessonMode by remember { mutableStateOf(true) }
@@ -230,7 +231,7 @@ fun UniversalLessonScreen(
                                         ) {
                                             Icon(Icons.Default.PlayArrow, contentDescription = null)
                                             Spacer(Modifier.width(6.dp))
-                                            Text(if (isRunning) strings.running else "${strings.runLive} (${engineConfig.provider.name})")
+                                            if (isRunning) WaveDots(color = BgDark) else Text("${strings.runLive} (${engineConfig.provider.name})")
                                         }
                                     } else {
                                         val bridgeText = (if (ruleOn && lesson.toggleSystemPrompt.isNotBlank()) "SYSTEM:\n${lesson.toggleSystemPrompt}\n\n" else "") + "PROMPT:\n$prompt"
@@ -268,6 +269,15 @@ fun UniversalLessonScreen(
                                         Text("Previous: ${prev.label}", color = AmberAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                         MarkdownCleanText(prev.response.text, color = TextMuted, fontSize = 12.sp)
                                     }
+                                }
+                            }
+                            extraLabAction?.let { (btnLabel, onClickExtra) ->
+                                Button(
+                                    onClick = onClickExtra,
+                                    colors = ButtonDefaults.buttonColors(containerColor = AmberAccent, contentColor = BgDark),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(btnLabel, fontWeight = FontWeight.Bold)
                                 }
                             }
                             OutlinedButton(onClick = { selectedTab = 2 }, modifier = Modifier.fillMaxWidth()) {
@@ -332,7 +342,8 @@ fun UniversalLessonScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
-                                        Text(if (msg.isUser) "Sen" else "Eğitmen", color = if (msg.isUser) CyanAccent else AmberAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        val roleLbl = if (msg.isUser) when (lang) { AppLang.TR -> "Sen"; AppLang.EN -> "You"; AppLang.RU -> "Вы" } else when (lang) { AppLang.TR -> "Eğitmen"; AppLang.EN -> "Tutor"; AppLang.RU -> "Тренер" }
+                                        Text(roleLbl, color = if (msg.isUser) CyanAccent else AmberAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         Spacer(Modifier.height(4.dp))
                                         MarkdownCleanText(msg.text)
                                     }
@@ -359,7 +370,7 @@ fun UniversalLessonScreen(
                             }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedTextField(value = tutorInput, onValueChange = { tutorInput = it }, label = { Text("Soru veya cevabını yaz...") }, singleLine = true, modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = tutorInput, onValueChange = { tutorInput = it }, label = { Text(when (lang) { AppLang.TR -> "Soru veya cevabını yaz..."; AppLang.EN -> "Write your question or answer..."; AppLang.RU -> "Напиши вопрос или ответ..." }) }, singleLine = true, modifier = Modifier.weight(1f))
                             IconButton(enabled = !isTutorThinking && tutorInput.isNotBlank(), onClick = { sendToTutor(tutorInput) }) {
                                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, tint = CyanAccent)
                             }
