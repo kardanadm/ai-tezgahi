@@ -57,12 +57,12 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = BgDark) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             val isWide = maxWidth >= 800.dp
 
             if (activeModuleId != null) {
                 when (activeModuleId) {
-                    1 -> Module1LabScreen(
+                    1 -> Module1LessonScreen(
                         isWide = isWide,
                         lang = lang,
                         strings = strings,
