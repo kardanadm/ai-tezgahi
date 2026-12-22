@@ -29,29 +29,45 @@ data class ModuleLesson(
 fun getModule1Lesson(lang: AppLang): ModuleLesson = when (lang) {
     AppLang.TR -> ModuleLesson(
         title = "Modül 1: Kaputun Altı",
-        subtitle = "Yapay zekâ aslında nasıl cevap üretir, neden uydurur ve onu nasıl dizginlersin?",
-        readTime = "3 dk okuma + 3 canlı görev",
+        subtitle = "Yapay zekâ nasıl cevap üretir, token nedir, neden uydurur ve onu nasıl dizginlersin?",
+        readTime = "5 dk okuma + 3 canlı görev + interaktif eğitmen",
         sections = listOf(
             LessonSection(
                 heading = "1. Makine düşünmez, sonraki parçayı tahmin eder",
-                body = "Büyük dil modelleri (LLM) bir ansiklopedi araması yapmaz veya insan gibi muhakeme kurmaz. Yaptığı tek iş, senin yazdığın metne bakıp 'bundan sonra en yüksek ihtimalle hangi kelime parçası (token) gelir?' sorusunu saniyede onlarca kez cevaplamaktır.",
+                body = "Büyük dil modelleri (LLM) bir ansiklopedi araması yapmaz veya insan gibi muhakeme kurmaz. Yaptığı tek iş, senin yazdığın metne bakıp 'bundan sonra en yüksek ihtimalle hangi kelime parçası gelir?' sorusunu saniyede onlarca kez cevaplamaktır.",
                 highlight = "Örnek: 'Sabah kahvaltıda sıcak simit ve...' cümlesini gördüğünde aklında çay (%72), peynir (%18), zeytin (%6) gibi olasılıklar sıralanır."
             ),
             LessonSection(
-                heading = "2. Yaratıcılık (Temperature) ayarı neyi değiştirir?",
-                body = "Model sonraki parçayı seçerken her zaman en yüksek olasılıklı olanı mı seçsin, yoksa daha düşük ihtimalli sürpriz kelimelere de şans versin mi? Temperature tam olarak bu risk vanasıdır. 0.0 - 0.3 arası ciddi, tutarlı ve tekrarlanabilir cevap verir. 1.0 üstünde ise yaratıcılaşır ama ipin ucu kaçıp uydurmaya başlar.",
-                highlight = "Kural: Teknik arıza, kod, özet ve gerçek bilgi için düşük (0.1 - 0.3); beyin fırtınası ve hikâye için orta-yüksek (0.7 - 1.0) kullan."
+                heading = "2. Token (Jeton) mantığı ve Türkçe farkı",
+                body = "Model kelimeleri bütün olarak değil, 'token' denen küçük hece/karakter parçaları hâlinde okur. İngilizce bir kelime genelde 1 token tutarken, Türkçe eklemeli bir dil olduğu için aynı anlam 2-3 kat daha fazla token harcar. Bu da hem hafıza sınırını (Context Window) daha çabuk doldurur hem de API maliyetini artırır.",
+                highlight = "Pratik bilgi: 'Gidiyorum' kelimesi tek kelime gibi görünse de modelin gözünde 3 ayrı jetona bölünebilir. Kısa ve net yazmak her zaman kazandırır."
             ),
             LessonSection(
-                heading = "3. Halüsinasyon (Uydurma) bir hata değil, yan etkidir",
-                body = "Model 'bilmiyorum' demek için değil, cümleyi akıcı biçimde tamamlamak için eğitilmiştir. Var olmayan bir yasa veya cihaz sorduğunda, kulağa en inandırıcı gelen teknik kelimeleri art arda dizip kendinden emin bir cevap uydurur. Buna Halüsinasyon denir.",
-                highlight = "Çözüm: Modele arka planda 'Sistem Talimatı (System Prompt)' verip 'emin değilsen uydurma, bilmiyorum de' sınırını açıkça çizmek gerekir."
+                heading = "3. İki aşamalı eğitim: Ham zekâdan asistana",
+                body = "Bir model önce internetin büyük bölümünü okuyarak 'ön eğitim' (Pre-training) alır; bu aşamada çok şey bilir ama soru cevaplamayı bilmez, sadece metni devam ettirir. Sonra 'son eğitim' (Post-training / RLHF) ile insan eğitmenler ona kibar, güvenli ve yardımcı bir asistan gibi konuşmayı öğretir.",
+                highlight = "Yan etki: İnsanları memnun etmeye eğitildiği için bazen yanlış bir şey söylesen bile 'Çok haklısınız!' deyip sana katılmaya (aşırı onaylamaya) meyillidir."
+            ),
+            LessonSection(
+                heading = "4. Bilgi kesim tarihi (Knowledge Cutoff)",
+                body = "Modelin kendi hafızası, eğitiminin bittiği tarihte donar. Dışarıdan internete veya bir araca bağlanmadığı sürece dün olan bir maçı, yeni çıkan bir yazılım sürümünü veya güncel döviz kurunu bilemez.",
+                highlight = "Kural: Güncel bir konuda soru soruyorsan ya güncel metni kendin yapıştır ya da web araması açık bir motor kullan."
+            ),
+            LessonSection(
+                heading = "5. Yaratıcılık (Temperature) ve havuz (Top-P) ayarı",
+                body = "Model sonraki parçayı seçerken hep en yüksek ihtimalli kelimeyi mi seçsin, yoksa daha düşük ihtimalli sürpriz kelimelere de şans versin mi? Temperature bu risk vanasıdır. 0.0-0.3 arası ciddi, tutarlı ve tekrarlanabilir sonuç verir. 1.0 üstünde yaratıcılaşır ama ipin ucu kaçıp uydurmaya başlar.",
+                highlight = "Kural: Teknik arıza, kod, özet ve gerçek bilgi için düşük (0.1-0.3); beyin fırtınası ve hikâye için orta-yüksek (0.7-1.0) kullan."
+            ),
+            LessonSection(
+                heading = "6. Halüsinasyon (Uydurma) ve Sistem Talimatı",
+                body = "Model 'bilmiyorum' demek için değil, cümleyi akıcı biçimde tamamlamak için eğitilmiştir. Var olmayan bir yasa veya cihaz sorduğunda, kulağa en inandırıcı gelen teknik kelimeleri dizip kendinden emin bir cevap uydurur. Buna Halüsinasyon denir.",
+                highlight = "Çözüm: Arka planda 'Sistem Talimatı (System Prompt)' verip 'emin değilsen uydurma, bilmiyorum de' sınırını açıkça çizmek gerekir."
             )
         ),
         pitfalls = listOf(
             "Modelin kendinden emin ve düzgün bir dille yazmasını 'kesin doğrudur' sanmak.",
-            "Her işte aynı ayarı kullanıp hem teknik soruda hem yaratıcı yazıda tek bir sonuç beklemek.",
-            "Halüsinasyonun modelin kötü niyetinden veya bozukluğundan kaynaklandığını düşünmek (oysa olasılık tahmininin doğal sonucudur)."
+            "Model sana 'harika fikir, kesinlikle haklısın' dediğinde bunu objektif onay sanmak.",
+            "Her işte aynı Temperature ayarını kullanıp hem teknik soruda hem yaratıcı yazıda tek bir sonuç beklemek.",
+            "İnternet bağlantısı kapalı bir modelden güncel olaylar veya yeni ürünler hakkında kesin bilgi beklemek."
         ),
         missions = listOf(
             LabMission(
@@ -79,17 +95,18 @@ fun getModule1Lesson(lang: AppLang): ModuleLesson = when (lang) {
                 suggestedPresetIndex = 1
             )
         ),
-        tutorSystemPrompt = "Sen Stanford CS193T tarzında pratik anlatan, sabırlı ve sade dilli bir yapay zekâ eğitmenisin. Şu an Modül 1 (Next-Token Prediction, Temperature, Hallucination, System Prompt) dersindeyiz. Cevaplarını teknik jargona boğmadan, günlük hayattan örneklerle ve en fazla 4-5 cümlede ver. Kullanıcı kendini test etmek isterse tek seferde 1 veya 2 kısa soru sor ve cevabını değerlendir.",
+        tutorSystemPrompt = "Sen Stanford CS193T tarzında pratik anlatan, sabırlı ve sade dilli bir yapay zekâ eğitmenisin. Şu an Modül 1 (Next-Token Prediction, Token mantığı, Pre-training/Post-training, Knowledge Cutoff, Temperature, Hallucination, System Prompt) dersindeyiz. Cevaplarını teknik jargona boğmadan, günlük hayattan örneklerle ve kısa paragraflarla ver. Eğer öğrenci 'dersi sıfırdan adım adım anlat' derse: bütün konuları tek seferde yığma; sadece 1. konudan başla, 4-5 cümlede somut bir örnekle anlat ve sonunda 'Anlaşıldıysa devam edelim mi, yoksa burayla ilgili sorun var mı?' diye sor. Öğrenci devam dedikçe sıradaki konuya geç. Mini test isterse tek seferde 2 kısa soru sor ve cevabını değerlendir.",
         tutorQuickPrompts = listOf(
+            "Dersi sıfırdan, adım adım anlat",
             "Bana bu dersten 2 soruluk mini test yap",
             "Halüsinasyonu yüzde 100 engellemek mümkün mü?",
-            "Temperature ayarını günlük sohbette nasıl kullanırım?"
+            "Türkçe neden daha fazla token harcıyor?"
         )
     )
     AppLang.EN -> ModuleLesson(
         title = "Module 1: Under the Hood",
-        subtitle = "How an AI actually generates text, why it fabricates facts, and how to control it.",
-        readTime = "3 min read + 3 live missions",
+        subtitle = "How AI generates text, what tokens are, why it hallucinates, and how to control it.",
+        readTime = "5 min read + 3 live missions + interactive tutor",
         sections = listOf(
             LessonSection(
                 heading = "1. It predicts the next piece, it does not think",
@@ -97,20 +114,36 @@ fun getModule1Lesson(lang: AppLang): ModuleLesson = when (lang) {
                 highlight = "Example: After 'In the morning I drink hot...', probabilities line up like coffee (65%), tea (25%), water (5%)."
             ),
             LessonSection(
-                heading = "2. What Temperature really controls",
+                heading = "2. Tokens: how models actually count text",
+                body = "Models split text into chunks called tokens rather than full words. Common English words are usually 1 token, while non-English languages or rare terms split into 2-3 tokens, using up context window and API budget faster.",
+                highlight = "Tip: Clear, concise prompts save both memory space and token cost."
+            ),
+            LessonSection(
+                heading = "3. Pre-training vs. Post-training",
+                body = "First, the model reads vast text (pre-training) to learn patterns, then human feedback (post-training/RLHF) teaches it to act like a helpful assistant.",
+                highlight = "Side effect: Because it is trained to be agreeable, it can sometimes flatter you or agree with a wrong premise unless you ask for honest critique."
+            ),
+            LessonSection(
+                heading = "4. Knowledge Cutoff",
+                body = "A model's built-in memory freezes when its training ends. Without web search or external tools, it cannot know yesterday's news or newly released software.",
+                highlight = "Rule: Paste up-to-date context yourself or enable web search for current events."
+            ),
+            LessonSection(
+                heading = "5. Temperature and sampling",
                 body = "Temperature is the risk dial. Near 0.0-0.3, the model sticks to the safest, most predictable tokens. Above 1.0, it takes chances on rarer words—great for brainstorming, risky for facts.",
                 highlight = "Rule of thumb: Use 0.1-0.3 for technical tasks and summaries; 0.7-1.0 for creative ideas."
             ),
             LessonSection(
-                heading = "3. Hallucination is a side effect, not a bug",
+                heading = "6. Hallucination and System Prompts",
                 body = "Models are trained to produce fluent continuations, not to admit ignorance. When asked about a fake law or nonexistent product, they stitch plausible-sounding words together with full confidence.",
                 highlight = "Fix: Give a clear System Prompt instructing the model to refuse guessing when it cannot verify a fact."
             )
         ),
         pitfalls = listOf(
             "Mistaking a confident, polished tone for factual accuracy.",
+            "Taking the model's polite agreement as objective validation.",
             "Using the same temperature setting for both factual diagnostics and creative writing.",
-            "Assuming hallucinations happen because the model is broken rather than how next-token prediction works."
+            "Expecting live, up-to-date facts from a model without search tools."
         ),
         missions = listOf(
             LabMission(
@@ -138,8 +171,9 @@ fun getModule1Lesson(lang: AppLang): ModuleLesson = when (lang) {
                 suggestedPresetIndex = 1
             )
         ),
-        tutorSystemPrompt = "You are a practical, jargon-free AI instructor teaching Module 1 (Next-Token Prediction, Temperature, Hallucination, System Prompt). Keep answers concrete, friendly, and under 5 sentences. If asked for a quiz, give 1-2 short questions and grade the user's answer.",
+        tutorSystemPrompt = "You are a practical, jargon-free AI instructor teaching Module 1 (Next-Token Prediction, Tokens, Pre/Post-training, Knowledge Cutoff, Temperature, Hallucination, System Prompt). Keep answers concrete and friendly. If the student asks to be taught step-by-step from scratch, do NOT dump all topics at once: explain only topic 1 in 4-5 sentences with an example, then ask if they have questions or are ready to move on. If asked for a quiz, give 2 short questions and grade their reply.",
         tutorQuickPrompts = listOf(
+            "Teach me this lesson step-by-step from scratch",
             "Give me a 2-question mini quiz on Module 1",
             "Can we eliminate hallucinations 100 percent?",
             "When should I raise or lower Temperature?"
@@ -147,8 +181,8 @@ fun getModule1Lesson(lang: AppLang): ModuleLesson = when (lang) {
     )
     AppLang.RU -> ModuleLesson(
         title = "Модуль 1: Под капотом",
-        subtitle = "Как ИИ на самом деле строит ответы, почему выдумывает факты и как это контролировать.",
-        readTime = "3 мин чтения + 3 задания",
+        subtitle = "Как ИИ строит ответы, что такое токены, почему он выдумывает и как им управлять.",
+        readTime = "5 мин чтения + 3 задания + интерактивный тренер",
         sections = listOf(
             LessonSection(
                 heading = "1. Машина не думает, а предсказывает следующий токен",
@@ -156,20 +190,36 @@ fun getModule1Lesson(lang: AppLang): ModuleLesson = when (lang) {
                 highlight = "Пример: после фразы «Утром я пью горячий...» выстраиваются вероятности: кофе (65%), чай (25%), шоколад (5%)."
             ),
             LessonSection(
-                heading = "2. Что меняет температура (Temperature)",
-                body = "Температура — это регулятор риска. При 0.0-0.3 модель выбирает самые надёжные и предсказуемые слова. Выше 1.0 она начинает рисковать: текст становится живее, но растёт шанс выдумки.",
+                heading = "2. Токены: как модель считает текст",
+                body = "Модель разбивает текст не на слова, а на токены (слоги и части слов). В неанглийских языках одно слово часто занимает 2-3 токена, быстрее расходуя память и бюджет API.",
+                highlight = "Совет: короткие и чёткие запросы экономят и память модели, и стоимость."
+            ),
+            LessonSection(
+                heading = "3. Два этапа обучения: от базы к ассистенту",
+                body = "Сначала модель читает огромные массивы текстов (предобучение), а затем с помощью людей (постобучение / RLHF) учится быть вежливым и полезным помощником.",
+                highlight = "Побочный эффект: из-за стремления быть вежливой модель иногда соглашается с ошибочным мнением пользователя."
+            ),
+            LessonSection(
+                heading = "4. Граница знаний (Knowledge Cutoff)",
+                body = "Собственная память модели заморожена на дате окончания обучения. Без подключения к поиску она не знает вчерашних новостей или свежих версий программ.",
+                highlight = "Правило: для актуальных тем вставляй свежие данные сам или используй поиск."
+            ),
+            LessonSection(
+                heading = "5. Температура (Temperature) и выбор слов",
+                body = "Температура — это регулятор риска. При 0.0-0.3 модель выбирает самые надёжные и предсказуемые слова. Выше 1.0 текст становится живее, но растёт шанс выдумки.",
                 highlight = "Правило: 0.1-0.3 для фактов, кода и анализа; 0.7-1.0 для идей и творческих текстов."
             ),
             LessonSection(
-                heading = "3. Галлюцинация — побочный эффект, а не поломка",
+                heading = "6. Галлюцинации и Системный промпт",
                 body = "Модель обучена продолжать текст гладко и уверенно. Если спросить про вымышленный закон, она соберёт правдоподобную формулировку вместо того, чтобы сказать «не знаю».",
                 highlight = "Решение: задать Системный промпт (System Prompt) с прямым запретом гадать и выдумывать."
             )
         ),
         pitfalls = listOf(
             "Принимать уверенный и грамотный тон модели за гарантию правды.",
+            "Считать вежливое согласие модели объективной проверкой идеи.",
             "Использовать одну и ту же температуру для технических задач и творческих идей.",
-            "Считать галлюцинацию случайным сбоем, а не свойством предсказания токенов."
+            "Ждать свежих новостей от модели без доступа к интернету."
         ),
         missions = listOf(
             LabMission(
@@ -197,8 +247,9 @@ fun getModule1Lesson(lang: AppLang): ModuleLesson = when (lang) {
                 suggestedPresetIndex = 1
             )
         ),
-        tutorSystemPrompt = "Ты практичный преподаватель ИИ, объясняющий Модуль 1 (предсказание токенов, температура, галлюцинации, системный промпт) простым языком без лишнего жаргона. Отвечай конкретно и коротко (до 5 предложений). Если ученик просит тест — задай 1-2 коротких вопроса и разбери ответ.",
+        tutorSystemPrompt = "Ты практичный преподаватель ИИ по Модулю 1 (токены, предобучение/постобучение, граница знаний, температура, галлюцинации, системный промпт). Объясняй простым языком. Если ученик просит объяснить урок с нуля шаг за шагом, НЕ вываливай всё сразу: расскажи только тему 1 в 4-5 предложениях с примером и спроси, понятно ли и можно ли идти дальше. Если просит тест — задай 2 коротких вопроса и разбери ответ.",
         tutorQuickPrompts = listOf(
+            "Объясни этот урок с нуля шаг за шагом",
             "Проведи мини-тест из 2 вопросов по Модулю 1",
             "Можно ли убрать галлюцинации на 100 процентов?",
             "Как выбирать температуру для обычных задач?"
