@@ -2,52 +2,14 @@ package com.aitezgahi.app.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -56,425 +18,263 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.aitezgahi.app.data.AiProvider
-import com.aitezgahi.app.data.AppRepository
-import com.aitezgahi.app.data.EngineConfig
-import com.aitezgahi.app.data.GlossaryTerm
-import com.aitezgahi.app.data.ModuleItem
-import com.aitezgahi.app.data.UserProfileCard
+import androidx.compose.ui.unit.sp
+import com.aitezgahi.app.data.*
 import com.aitezgahi.app.network.AiEngineClient
 import kotlinx.coroutines.launch
 
 @Composable
 fun WorkbenchScreen(
-    modules: List<ModuleItem>,
+    isWide: Boolean,
+    lang: AppLang,
+    strings: UiStrings,
+    onChangeLang: (AppLang) -> Unit,
+    curriculum: CurriculumData,
     engineConfig: EngineConfig,
     profileCard: UserProfileCard?,
     onOpenModule: (Int) -> Unit,
-    onOpenTab: (Int) -> Unit,
-    onShowMessage: (String) -> Unit
+    onGoDiagnostic: () -> Unit,
+    onGoEngines: () -> Unit
 ) {
-    LazyColumn(
+    var infoMsg by remember { mutableStateOf<String?>(null) }
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item { Spacer(Modifier.height(4.dp)) }
-
-        item {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.45f))
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+        // Üst Özet Kartı
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = CardDark,
+            border = BorderStroke(1.dp, BorderSubtle),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "AI Tezgâhı v0.1",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = "Aktif Motor: ${engineConfig.provider.displayName}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (engineConfig.isReadyForLiveApi()) EmeraldAccent else AmberAccent
-                            )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(strings.appTitle, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        val engineText = if (engineConfig.isReadyForLiveApi()) {
+                            "${engineConfig.provider.displayName} (${engineConfig.model})"
+                        } else {
+                            engineConfig.provider.displayName
                         }
-                        OutlinedButton(onClick = { onOpenTab(2) }) {
+                        Text(
+                            "${strings.activeEngine}: $engineText",
+                            color = if (engineConfig.isReadyForLiveApi()) GreenOk else AmberAccent,
+                            fontSize = 12.sp
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (!isWide) {
+                            LanguageSelector(current = lang, onSelect = onChangeLang, compact = true)
+                        }
+                        OutlinedButton(onClick = onGoEngines) {
                             Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Motor")
+                            Text(strings.engineBtn)
                         }
                     }
+                }
 
-                    HorizontalDivider(color = SlateSurfaceAlt)
+                HorizontalDivider(color = BorderSubtle)
 
-                    if (profileCard != null) {
-                        val recMod = modules.firstOrNull { it.id == profileCard.recommendedStartModule }
-                        val launchId = if (recMod?.available == true) recMod.id else if (profileCard.recommendedStartModule >= 4) 8 else 1
-                        Text(
-                            text = "Kişisel Rotan: Modül ${profileCard.recommendedStartModule} —${recMod?.titleTr ?: ""}",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = CyanAccent,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (profileCard.reasonTr.isNotBlank()) {
-                            Text(
-                                text = profileCard.reasonTr,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
-                            )
-                        }
-                        if (profileCard.interests.isNotEmpty()) {
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                items(profileCard.interests) { tag ->
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = SlateSurfaceAlt
-                                    ) {
-                                        Text(
-                                            text = "#$tag",
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = AmberAccent
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        Button(
-                            onClick = { onOpenModule(launchId) },
-                            modifier = Modifier.fillMaxWidth()
+                if (profileCard == null) {
+                    if (isWide) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null)
-                            Spacer(Modifier.width(6.dp))
-                            Text("Önerilen Canlı Tezgâhtan Başla (Modül $launchId)")
+                            Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
+                                Text(strings.notSureTitle, color = AmberAccent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                Text(strings.notSureDesc, color = TextMuted, fontSize = 12.sp)
+                            }
+                            Button(onClick = onGoDiagnostic) {
+                                Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.setupRouteBtn)
+                            }
                         }
                     } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(strings.notSureTitle, color = AmberAccent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text(strings.notSureDesc, color = TextMuted, fontSize = 12.sp)
+                            Button(onClick = onGoDiagnostic, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.setupRouteBtn)
+                            }
+                        }
+                    }
+                } else {
+                    val recMod = curriculum.modules.firstOrNull { it.id == profileCard.recommendedStartModule }
+                    val targetLive = if (recMod?.available == true) recMod.id else 8
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "Nereden başlayacağından emin değil misin?",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = AmberAccent,
-                            fontWeight = FontWeight.Bold
+                            strings.personalRoute(profileCard.recommendedStartModule, recMod?.titleTr ?: ""),
+                            color = CyanAccent,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
                         )
-                        Text(
-                            text = "Sürekli kullandığın yapay zekâdan 10 saniyede Tanı Kartı alıp seviyene ve ilgi alanlarına göre özel başlangıç rotası kurabilirsin.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
-                        Button(
-                            onClick = { onOpenTab(1) },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text("Tanı Kartı ile Rotamı Kur")
+                        if (profileCard.reasonTr.isNotBlank()) {
+                            Text(profileCard.reasonTr, color = TextPrimary, fontSize = 13.sp)
+                        }
+                        Button(onClick = { onOpenModule(targetLive) }) {
+                            Text(strings.startRecommended(targetLive))
                         }
                     }
                 }
             }
         }
 
-        item {
+        infoMsg?.let { msg ->
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = AmberAccent.copy(alpha = 0.14f),
+                border = BorderStroke(1.dp, AmberAccent.copy(alpha = 0.5f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(msg, color = AmberAccent, fontSize = 13.sp, modifier = Modifier.padding(12.dp))
+            }
+        }
+
+        Text(strings.labsTitle, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+
+        if (isWide) {
+            curriculum.modules.chunked(3).forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    rowItems.forEach { mod ->
+                        ModuleCard(
+                            mod = mod,
+                            lang = lang,
+                            strings = strings,
+                            isRecommended = profileCard?.recommendedStartModule == mod.id,
+                            modifier = Modifier.weight(1f).heightIn(min = 148.dp),
+                            onClick = {
+                                if (mod.available) onOpenModule(mod.id)
+                                else infoMsg = strings.soonMsg(mod.id)
+                            }
+                        )
+                    }
+                    repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        } else {
+            curriculum.modules.forEach { mod ->
+                ModuleCard(
+                    mod = mod,
+                    lang = lang,
+                    strings = strings,
+                    isRecommended = profileCard?.recommendedStartModule == mod.id,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        if (mod.available) onOpenModule(mod.id)
+                        else infoMsg = strings.soonMsg(mod.id)
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModuleCard(
+    mod: ModuleItem,
+    lang: AppLang,
+    strings: UiStrings,
+    isRecommended: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val borderColor = when {
+        isRecommended -> AmberAccent
+        mod.available -> CyanAccent.copy(alpha = 0.65f)
+        else -> BorderSubtle.copy(alpha = 0.6f)
+    }
+    val bgColor = if (mod.available) CardDark else CardDark.copy(alpha = 0.55f)
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = bgColor,
+        border = BorderStroke(if (mod.available || isRecommended) 1.5.dp else 1.dp, borderColor),
+        modifier = modifier.clickable { onClick() }
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "${mod.id}. ${mod.titleTr}",
+                    color = if (mod.available) TextPrimary else TextMuted,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = if (mod.available) GreenOk.copy(alpha = 0.16f) else CardAlt
+                ) {
+                    Text(
+                        text = if (mod.available) "${strings.liveBadge} • ${mod.level}" else "${strings.soonBadge} • ${mod.level}",
+                        color = if (mod.available) GreenOk else TextMuted,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                    )
+                }
+            }
+            if (lang != AppLang.EN) {
+                Text("\"${mod.termEn}\"", color = CyanAccent.copy(alpha = if (mod.available) 0.9f else 0.5f), fontSize = 11.sp)
+            }
             Text(
-                text = "9 Uygulamalı Laboratuvar (Stanford CS193T Esintili)",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                mod.shortDesc,
+                color = if (mod.available) TextMuted else TextMuted.copy(alpha = 0.7f),
+                fontSize = 12.sp,
+                lineHeight = 17.sp
             )
         }
-
-        items(modules) { mod ->
-            val isRecommended = profileCard?.recommendedStartModule == mod.id
-            val borderColor = when {
-                isRecommended -> CyanAccent
-                mod.available -> EmeraldAccent.copy(alpha = 0.4f)
-                else -> SlateSurfaceAlt
-            }
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        if (mod.available) {
-                            onOpenModule(mod.id)
-                        } else {
-                            onShowMessage("Modül ${mod.id} v0.2'de açılacak. Şimdilik Modül 1 ve Modül 8 canlı çalışıyor.")
-                        }
-                    },
-                colors = CardDefaults.cardColors(
-                    containerColor = if (mod.available) SlateSurface else SlateSurface.copy(alpha = 0.6f)
-                ),
-                border = BorderStroke(if (isRecommended) 1.5.dp else 1.dp, borderColor)
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "${mod.id}.${mod.titleTr}",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (mod.available) TextPrimary else TextSecondary,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (mod.available) EmeraldAccent.copy(alpha = 0.2f) else SlateSurfaceAlt
-                        ) {
-                            Text(
-                                text = if (mod.available) "CANLI • ${mod.level}" else "Sırada • ${mod.level}",
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (mod.available) EmeraldAccent else TextSecondary,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = "\"${mod.termEn}\"",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = CyanAccent.copy(alpha = if (mod.available) 1f else 0.6f)
-                    )
-                    Text(
-                        text = mod.shortDesc,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                }
-            }
-        }
-
-        item { Spacer(Modifier.height(16.dp)) }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DiagnosticCardScreen(
-    repository: AppRepository,
-    profileCard: UserProfileCard?,
-    onProfileSaved: (UserProfileCard) -> Unit,
-    onProfileCleared: () -> Unit,
-    onOpenModule: (Int) -> Unit,
-    onShowTerm: (String) -> Unit,
-    onShowMessage: (String) -> Unit
-) {
-    val clipboard = LocalClipboardManager.current
-    var pastedJson by remember { mutableStateOf("") }
-    var parseError by remember { mutableStateOf<String?>(null) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text(
-            text = "Tanı Kartı Köprüsü",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "API bağlantıları geçmiş sohbetlerini bilmez. Aylardır konuştuğun yapay zekâdan (Gemini, ChatGPT, Claude) gizli bilgi içermeyen 5 satırlık bir Tanı Kartı alıp buraya taşıyabilirsin.",
-            style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary
-        )
-
-        TermBadge("Bağlam Taşıma", "Context Transfer", { onShowTerm("context_transfer") })
-
-        if (profileCard != null) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = SlateSurfaceAlt),
-                border = BorderStroke(1.dp, EmeraldAccent)
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Aktif Tanı Kartın",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = EmeraldAccent,
-                            fontWeight = FontWeight.Bold
-                        )
-                        TextButton(onClick = onProfileCleared) {
-                            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Sıfırla", color = RoseAccent)
-                        }
-                    }
-                    Text("Seviye: ${profileCard.level}  •  Tarz: ${profileCard.learningStyle}", style = MaterialTheme.typography.bodySmall)
-                    Text("Önerilen Başlangıç: Modül ${profileCard.recommendedStartModule}", style = MaterialTheme.typography.bodySmall, color = CyanAccent)
-                    if (profileCard.interests.isNotEmpty()) {
-                        Text("İlgi Alanları: ${profileCard.interests.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = AmberAccent)
-                    }
-                    if (profileCard.reasonTr.isNotBlank()) {
-                        Text(profileCard.reasonTr, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                    }
-                }
-            }
-        }
-
-        Card(colors = CardDefaults.cardColors(containerColor = SlateSurface)) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = "Yöntem 1: Seni Tanıyan Yapay Zekâya Sor",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = CyanAccent,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "1) Aşağıdaki düğmeyle hazır Tanı İstemini kopyala.\n2) Kendi yapay zekâna yapıştırıp gönder.\n3) Ürettiği { ... } JSON bloğunu kopyalayıp aşağıdaki kutuya yapıştır.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
-
-                OutlinedButton(
-                    onClick = {
-                        clipboard.setText(AnnotatedString(repository.buildDiagnosticPrompt()))
-                        onShowMessage("Tanı İstemi kopyalandı! Şimdi kendi yapay zekâna yapıştır.")
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("1. Tanı İstemini Kopyala")
-                }
-
-                OutlinedTextField(
-                    value = pastedJson,
-                    onValueChange = {
-                        pastedJson = it
-                        parseError = null
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    minLines = 4,
-                    maxLines = 8,
-                    label = { Text("2. Yapay zekânın ürettiği JSON kartını yapıştır") }
-                )
-
-                if (parseError != null) {
-                    Text(text = parseError ?: "", color = RoseAccent, style = MaterialTheme.typography.bodySmall)
-                }
-
-                Button(
-                    onClick = {
-                        repository.parseProfileCardJson(pastedJson)
-                            .onSuccess { card ->
-                                repository.saveProfileCard(card)
-                                onProfileSaved(card)
-                                pastedJson = ""
-                                onShowMessage("Tanı Kartı kaydedildi! Önerilen başlangıç: Modül ${card.recommendedStartModule}")
-                            }
-                            .onFailure { err ->
-                                parseError = err.message
-                            }
-                    },
-                    enabled = pastedJson.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Kartı Oku ve Rotamı Kaydet")
-                }
-            }
-        }
-
-        Card(colors = CardDefaults.cardColors(containerColor = SlateSurface)) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = "Yöntem 2: 5 Saniyede Elle Seç",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = AmberAccent,
-                    fontWeight = FontWeight.Bold
-                )
-                OutlinedButton(
-                    onClick = {
-                        val card = UserProfileCard(
-                            level = "baslangic",
-                            learningStyle = "uygulamali",
-                            recommendedStartModule = 1,
-                            interests = listOf("günlük işler"),
-                            reasonTr = "Temel mekanizmayı ve uydurma sınırını oynayarak görmek için Modül 1 en iyi başlangıçtır.",
-                            source = "manual"
-                        )
-                        repository.saveProfileCard(card)
-                        onProfileSaved(card)
-                        onOpenModule(1)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Yeni Başlıyorum → Modül 1 (Kaputun Altı)")
-                }
-                OutlinedButton(
-                    onClick = {
-                        val card = UserProfileCard(
-                            level = "ileri",
-                            learningStyle = "uygulamali",
-                            recommendedStartModule = 8,
-                            interests = listOf("sistem tasarımı", "otomasyon"),
-                            reasonTr = "Temel sohbet pratiğin hazır; kaliteyi otomatik hakemle ölçmek ve jeton maliyetini yönetmek için Modül 8'den başla.",
-                            source = "manual"
-                        )
-                        repository.saveProfileCard(card)
-                        onProfileSaved(card)
-                        onOpenModule(8)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Her Gün Kullanıyorum / Geliştiriciyim → Modül 8 (Hakem & Maliyet)")
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun EngineSettingsScreen(
-    repository: AppRepository,
-    engineClient: AiEngineClient,
+fun EnginesScreen(
+    lang: AppLang,
+    strings: UiStrings,
+    repo: AppRepository,
+    client: AiEngineClient,
     currentConfig: EngineConfig,
-    onConfigSaved: (EngineConfig) -> Unit,
-    onShowTerm: (String) -> Unit,
-    onShowMessage: (String) -> Unit
+    onSave: (EngineConfig) -> Unit,
+    onOpenGlossary: (String) -> Unit
 ) {
-    val scope = rememberCoroutineScope()
     var selectedProvider by remember { mutableStateOf(currentConfig.provider) }
-    var apiKey by remember { mutableStateOf(currentConfig.apiKey) }
-    var baseUrl by remember { mutableStateOf(currentConfig.baseUrl) }
-    var model by remember { mutableStateOf(currentConfig.model) }
+    var apiKey by remember(selectedProvider) { mutableStateOf(repo.loadConfigForProvider(selectedProvider).apiKey) }
+    var model by remember(selectedProvider) { mutableStateOf(repo.loadConfigForProvider(selectedProvider).model) }
+    var baseUrl by remember(selectedProvider) { mutableStateOf(repo.loadConfigForProvider(selectedProvider).baseUrl) }
     var showKey by remember { mutableStateOf(false) }
 
+    var fetchedModels by remember(selectedProvider) { mutableStateOf<List<String>>(emptyList()) }
+    var isFetchingModels by remember { mutableStateOf(false) }
     var isTesting by remember { mutableStateOf(false) }
-    var testStatus by remember { mutableStateOf<String?>(null) }
-    var testSuccess by remember { mutableStateOf(false) }
+    var statusMsg by remember { mutableStateOf<String?>(null) }
+    var statusOk by remember { mutableStateOf(true) }
+    val scope = rememberCoroutineScope()
+
+    val modelChoices = remember(selectedProvider, fetchedModels) {
+        if (fetchedModels.isNotEmpty()) fetchedModels else selectedProvider.suggestedModels
+    }
 
     Column(
         modifier = Modifier
@@ -483,161 +283,282 @@ fun EngineSettingsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(
-            text = "Yapay Zekâ Motoru Ayarları",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = "Kendi API anahtarını (\"BYOK\") veya ev ağındaki yerel motoru bağla; anahtarın yalnızca bu cihazın şifreli kasasında saklanır. API anahtarın yoksa Köprü Modu ücretsiz çalışır.",
-            style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary
-        )
+        Text(strings.engineTitle, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(strings.engineDesc, color = TextMuted, fontSize = 13.sp)
 
-        TermBadge("Kendi Anahtarını Getir", "BYOK", { onShowTerm("byok") })
-
-        Text("Sağlayıcı Seç", style = MaterialTheme.typography.labelLarge, color = CyanAccent)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(AiProvider.entries) { provider ->
+        Text(strings.selectProvider, color = CyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            AiProvider.entries.forEach { p ->
                 FilterChip(
-                    selected = selectedProvider == provider,
+                    selected = selectedProvider == p,
                     onClick = {
-                        selectedProvider = provider
-                        val saved = repository.loadConfigForProvider(provider)
-                        apiKey = saved.apiKey
-                        baseUrl = saved.baseUrl
-                        model = saved.model
-                        testStatus = null
+                        selectedProvider = p
+                        statusMsg = null
                     },
-                    label = { Text(provider.name) }
+                    label = { Text(p.name, fontSize = 12.sp) }
                 )
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = SlateSurface)) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = selectedProvider.displayName,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = AmberAccent,
-                    fontWeight = FontWeight.Bold
-                )
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = CardDark,
+            border = BorderStroke(1.dp, BorderSubtle),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(selectedProvider.displayName, color = AmberAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
 
                 if (selectedProvider == AiProvider.BRIDGE) {
-                    Text(
-                        text = "Köprü Modu seçiliyken hiçbir API anahtarına gerek yoktur. Laboratuvarlar hazır istem üretir, sen kendi sohbet uygulamanda çalıştırıp cevabı geri yapıştırırsın.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
+                    Text(strings.bridgeInfo, color = TextMuted, fontSize = 13.sp)
+                    Button(
+                        onClick = {
+                            onSave(EngineConfig(provider = AiProvider.BRIDGE))
+                            statusOk = true
+                            statusMsg = "OK: ${AiProvider.BRIDGE.displayName}"
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(strings.saveBtn)
+                    }
                 } else {
                     if (selectedProvider.requiresKey) {
                         OutlinedTextField(
                             value = apiKey,
-                            onValueChange = { apiKey = it },
-                            modifier = Modifier.fillMaxWidth(),
+                            onValueChange = { apiKey = it.trim() },
+                            label = { Text(strings.apiKeyLabel) },
                             singleLine = true,
-                            label = { Text("API Anahtarı (Cihazda Şifreli Saklanır)") },
                             visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
                                 IconButton(onClick = { showKey = !showKey }) {
                                     Icon(
-                                        imageVector = if (showKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                        contentDescription = "Göster/Gizle"
+                                        if (showKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                        contentDescription = null
                                     )
                                 }
-                            }
+                            },
+                            modifier = Modifier.fillMaxWidth()
                         )
+                    }
+
+                    // Şıklı Model Seçimi + Hesaptaki Modelleri Getir
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(strings.quickModels, color = CyanAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        if (selectedProvider != AiProvider.ANTHROPIC) {
+                            TextButton(
+                                enabled = !isFetchingModels,
+                                onClick = {
+                                    isFetchingModels = true
+                                    statusMsg = null
+                                    val cfg = EngineConfig(selectedProvider, apiKey, baseUrl, model)
+                                    scope.launch {
+                                        val res = client.fetchAvailableModels(cfg)
+                                        isFetchingModels = false
+                                        res.onSuccess { list ->
+                                            fetchedModels = list
+                                            if (list.isNotEmpty() && !list.contains(model)) {
+                                                model = list.first()
+                                            }
+                                            statusOk = true
+                                            statusMsg = "${list.size} model listelendi."
+                                        }.onFailure { err ->
+                                            statusOk = false
+                                            statusMsg = err.message
+                                        }
+                                    }
+                                }
+                            ) {
+                                Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(if (isFetchingModels) strings.fetchingModels else strings.fetchModelsBtn, fontSize = 12.sp)
+                            }
+                        }
+                    }
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        modelChoices.forEach { m ->
+                            FilterChip(
+                                selected = model == m,
+                                onClick = { model = m },
+                                label = { Text(m, fontSize = 11.sp) }
+                            )
+                        }
                     }
 
                     OutlinedTextField(
                         value = model,
-                        onValueChange = { model = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        onValueChange = { model = it.trim() },
+                        label = { Text(strings.modelLabel) },
                         singleLine = true,
-                        label = { Text("Model Adı (varsayılan: ${selectedProvider.defaultModel})") }
+                        modifier = Modifier.fillMaxWidth()
                     )
 
                     OutlinedTextField(
                         value = baseUrl,
-                        onValueChange = { baseUrl = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        onValueChange = { baseUrl = it.trim() },
+                        label = { Text(strings.baseUrlLabel) },
                         singleLine = true,
-                        label = { Text("Sunucu Adresi (Base URL)") }
+                        modifier = Modifier.fillMaxWidth()
                     )
-                }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Button(
-                        onClick = {
-                            val newCfg = EngineConfig(
-                                provider = selectedProvider,
-                                apiKey = apiKey.trim(),
-                                baseUrl = baseUrl.trim().ifBlank { selectedProvider.defaultBaseUrl },
-                                model = model.trim().ifBlank { selectedProvider.defaultModel }
-                            )
-                            repository.saveEngineConfig(newCfg)
-                            onConfigSaved(newCfg)
-                            onShowMessage("${selectedProvider.displayName} kaydedildi.")
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Kaydet")
-                    }
-
-                    if (selectedProvider != AiProvider.BRIDGE) {
-                        OutlinedButton(
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Button(
                             onClick = {
-                                val testCfg = EngineConfig(
-                                    provider = selectedProvider,
-                                    apiKey = apiKey.trim(),
-                                    baseUrl = baseUrl.trim().ifBlank { selectedProvider.defaultBaseUrl },
-                                    model = model.trim().ifBlank { selectedProvider.defaultModel }
-                                )
+                                val cfg = EngineConfig(selectedProvider, apiKey, baseUrl, model)
+                                onSave(cfg)
+                                statusOk = true
+                                statusMsg = "OK: ${selectedProvider.name} ($model)"
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(strings.saveBtn)
+                        }
+                        OutlinedButton(
+                            enabled = !isTesting,
+                            onClick = {
                                 isTesting = true
-                                testStatus = null
+                                statusMsg = null
+                                val cfg = EngineConfig(selectedProvider, apiKey, baseUrl, model)
                                 scope.launch {
-                                    val resp = engineClient.testConnection(testCfg)
+                                    val resp = client.testConnection(cfg)
                                     isTesting = false
                                     if (resp.error != null) {
-                                        testSuccess = false
-                                        testStatus = resp.error
+                                        statusOk = false
+                                        statusMsg = resp.error
                                     } else {
-                                        testSuccess = true
-                                        testStatus = "Bağlantı başarılı (${resp.elapsedMs} ms): ${resp.text}"
+                                        statusOk = true
+                                        statusMsg = "OK (${resp.elapsedMs} ms): ${resp.text}"
                                     }
                                 }
                             },
-                            enabled = !isTesting,
                             modifier = Modifier.weight(1f)
                         ) {
-                            if (isTesting) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                            } else {
-                                Text("Test Et")
-                            }
+                            Text(if (isTesting) "..." else strings.testBtn)
                         }
                     }
                 }
 
-                if (testStatus != null) {
+                statusMsg?.let { msg ->
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (testSuccess) EmeraldAccent.copy(alpha = 0.15f) else RoseAccent.copy(alpha = 0.15f)
+                        color = if (statusOk) GreenOk.copy(alpha = 0.14f) else RedWarn.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, if (statusOk) GreenOk else RedWarn)
                     ) {
                         Text(
-                            text = testStatus ?: "",
-                            modifier = Modifier.padding(10.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (testSuccess) EmeraldAccent else RoseAccent
+                            msg,
+                            color = if (statusOk) GreenOk else RedWarn,
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(10.dp)
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DiagnosticScreen(
+    lang: AppLang,
+    strings: UiStrings,
+    repo: AppRepository,
+    profileCard: UserProfileCard?,
+    onSaveProfile: (UserProfileCard) -> Unit,
+    onClearProfile: () -> Unit,
+    onOpenGlossary: (String) -> Unit
+) {
+    val clipboard = LocalClipboardManager.current
+    val promptText = remember(lang) { repo.buildDiagnosticPrompt(lang) }
+    var pastedJson by remember { mutableStateOf("") }
+    var feedback by remember { mutableStateOf<String?>(null) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(strings.tabDiagnostic, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(strings.notSureDesc, color = TextMuted, fontSize = 13.sp)
+
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = CardDark,
+            border = BorderStroke(1.dp, BorderSubtle),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(promptText))
+                        feedback = strings.copiedMsg
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(strings.copyPrompt)
+                }
+
+                OutlinedTextField(
+                    value = pastedJson,
+                    onValueChange = { pastedJson = it },
+                    label = { Text("JSON ({ ... })") },
+                    minLines = 4,
+                    maxLines = 8,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Button(
+                    onClick = {
+                        repo.parseProfileCardJson(pastedJson).onSuccess { card ->
+                            onSaveProfile(card)
+                            pastedJson = ""
+                            feedback = "OK: Modül ${card.recommendedStartModule}"
+                        }.onFailure { err ->
+                            feedback = err.message
+                        }
+                    },
+                    enabled = pastedJson.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(strings.saveBtn)
+                }
+
+                feedback?.let { Text(it, color = CyanAccent, fontSize = 12.sp) }
+            }
+        }
+
+        profileCard?.let { card ->
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = CardAlt,
+                border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.5f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Level: ${card.level}  •  Style: ${card.learningStyle}", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    if (card.interests.isNotEmpty()) {
+                        Text(card.interests.joinToString(", "), color = TextMuted, fontSize = 12.sp)
+                    }
+                    if (card.reasonTr.isNotBlank()) {
+                        Text(card.reasonTr, color = TextPrimary, fontSize = 13.sp)
+                    }
+                    TextButton(onClick = onClearProfile) {
+                        Text("Reset", color = RedWarn)
                     }
                 }
             }
@@ -647,13 +568,15 @@ fun EngineSettingsScreen(
 
 @Composable
 fun GlossaryScreen(
-    glossary: List<GlossaryTerm>,
+    lang: AppLang,
+    strings: UiStrings,
+    terms: List<GlossaryTerm>,
     onOpenModule: (Int) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
-    val filtered = remember(glossary, query) {
-        if (query.isBlank()) glossary
-        else glossary.filter {
+    val filtered = remember(query, terms) {
+        if (query.isBlank()) terms
+        else terms.filter {
             it.titleTr.contains(query, ignoreCase = true) ||
                 it.termEn.contains(query, ignoreCase = true) ||
                 it.summary.contains(query, ignoreCase = true)
@@ -663,62 +586,33 @@ fun GlossaryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "Çift Etiketli Terimler Sözlüğü",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        Text(strings.glossaryTitle, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(),
+            label = { Text(strings.glossarySearch) },
             singleLine = true,
-            label = { Text("Türkçe veya İngilizce terim ara (ör. Token, Evals)...") }
+            modifier = Modifier.fillMaxWidth()
         )
-
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(filtered) { term ->
-                Card(colors = CardDefaults.cardColors(containerColor = SlateSurface)) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = term.titleTr,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "\"${term.termEn}\"",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = CyanAccent
-                                )
-                            }
-                            if (term.linkedModuleId == 1 || term.linkedModuleId == 8) {
-                                TextButton(onClick = { onOpenModule(term.linkedModuleId) }) {
-                                    Text("Modül ${term.linkedModuleId}'de Gör →", color = AmberAccent)
-                                }
-                            }
+        filtered.forEach { term ->
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = CardDark,
+                border = BorderStroke(1.dp, BorderSubtle),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(formatTermLabel(term, lang), color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(term.summary, color = TextPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+                    Text(term.example, color = TextMuted, fontSize = 12.sp)
+                    if (term.linkedModuleId == 1 || term.linkedModuleId == 8) {
+                        TextButton(onClick = { onOpenModule(term.linkedModuleId) }) {
+                            Text(strings.seeInModule(term.linkedModuleId), color = AmberAccent, fontSize = 12.sp)
                         }
-                        Text(
-                            text = term.summary,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextPrimary
-                        )
-                        Text(
-                            text = "Örnek: ${term.example}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
                     }
                 }
             }

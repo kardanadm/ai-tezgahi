@@ -9,159 +9,190 @@ import org.json.JSONObject
 
 class AppRepository(private val context: Context) {
 
-    private val securePrefs: SharedPreferences by lazy {
+    private val prefs: SharedPreferences by lazy {
         try {
             val masterKey = MasterKey.Builder(context)
                 .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
                 .build()
             EncryptedSharedPreferences.create(
                 context,
-                "ai_tezgahi_secure_prefs",
+                "ai_tezgahi_vault",
                 masterKey,
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             )
         } catch (_: Exception) {
-            context.getSharedPreferences("ai_tezgahi_fallback_prefs", Context.MODE_PRIVATE)
+            context.getSharedPreferences("ai_tezgahi_fallback", Context.MODE_PRIVATE)
         }
     }
 
-    fun loadCurriculum(): CurriculumData {
-        val raw = context.assets.open("curriculum_tr.json").bufferedReader().use { it.readText() }
+    fun loadLanguage(): AppLang = AppLang.fromCode(prefs.getString("app_lang", "tr"))
+
+    fun saveLanguage(lang: AppLang) {
+        prefs.edit().putString("app_lang", lang.code).apply()
+    }
+
+    fun loadCurriculum(lang: AppLang = loadLanguage()): CurriculumData {
+        val fileName = "curriculum_${lang.code}.json"
+        val raw = try {
+            context.assets.open(fileName).bufferedReader().use { it.readText() }
+        } catch (_: Exception) {
+            context.assets.open("curriculum_tr.json").bufferedReader().use { it.readText() }
+        }
         val root = JSONObject(raw)
-
-        val modules = mutableListOf<ModuleItem>()
-        val modArray = root.getJSONArray("modules")
-        for (i in 0 until modArray.length()) {
-            val obj = modArray.getJSONObject(i)
-            modules.add(
-                ModuleItem(
-                    id = obj.getInt("id"),
-                    titleTr = obj.getString("titleTr"),
-                    termEn = obj.getString("termEn"),
-                    shortDesc = obj.getString("shortDesc"),
-                    level = obj.getString("level"),
-                    available = obj.optBoolean("available", false)
+        val modArr = root.getJSONArray("modules")
+        val modules = buildList {
+            for (i in 0 until modArr.length()) {
+                val o = modArr.getJSONObject(i)
+                add(
+                    ModuleItem(
+                        id = o.getInt("id"),
+                        titleTr = o.getString("titleTr"),
+                        termEn = o.getString("termEn"),
+                        shortDesc = o.getString("shortDesc"),
+                        level = o.getString("level"),
+                        available = o.optBoolean("available", false)
+                    )
                 )
-            )
+            }
         }
-
-        val glossary = mutableListOf<GlossaryTerm>()
-        val glossArray = root.getJSONArray("glossary")
-        for (i in 0 until glossArray.length()) {
-            val obj = glossArray.getJSONObject(i)
-            glossary.add(
-                GlossaryTerm(
-                    id = obj.getString("id"),
-                    titleTr = obj.getString("titleTr"),
-                    termEn = obj.getString("termEn"),
-                    summary = obj.getString("summary"),
-                    example = obj.getString("example"),
-                    linkedModuleId = obj.optInt("linkedModuleId", 1)
+        val glossArr = root.getJSONArray("glossary")
+        val glossary = buildList {
+            for (i in 0 until glossArr.length()) {
+                val o = glossArr.getJSONObject(i)
+                add(
+                    GlossaryTerm(
+                        id = o.getString("id"),
+                        titleTr = o.getString("titleTr"),
+                        termEn = o.getString("termEn"),
+                        summary = o.getString("summary"),
+                        example = o.getString("example"),
+                        linkedModuleId = o.optInt("linkedModuleId", 1)
+                    )
                 )
-            )
+            }
         }
-        return CurriculumData(modules = modules, glossary = glossary)
+        return CurriculumData(
+            version = root.optString("version", "0.2"),
+            modules = modules,
+            glossary = glossary
+        )
     }
 
     fun loadEngineConfig(): EngineConfig {
-        val provider = AiProvider.fromId(securePrefs.getString("active_provider", AiProvider.BRIDGE.id))
+        val provider = AiProvider.fromId(prefs.getString("active_provider", AiProvider.BRIDGE.id))
         return loadConfigForProvider(provider)
     }
 
     fun loadConfigForProvider(provider: AiProvider): EngineConfig {
-        val p = provider.id
+        val key = prefs.getString("key_${provider.id}", "") ?: ""
+        val url = prefs.getString("url_${provider.id}", provider.defaultBaseUrl) ?: provider.defaultBaseUrl
+        val model = prefs.getString("model_${provider.id}", provider.defaultModel) ?: provider.defaultModel
         return EngineConfig(
             provider = provider,
-            apiKey = securePrefs.getString("key_$p", "") ?: "",
-            baseUrl = securePrefs.getString("url_$p", provider.defaultBaseUrl) ?: provider.defaultBaseUrl,
-            model = securePrefs.getString("model_$p", provider.defaultModel) ?: provider.defaultModel
+            apiKey = key,
+            baseUrl = url.ifBlank { provider.defaultBaseUrl },
+            model = model.ifBlank { provider.defaultModel }
         )
     }
 
     fun saveEngineConfig(config: EngineConfig) {
-        val p = config.provider.id
-        securePrefs.edit()
-            .putString("active_provider", p)
-            .putString("key_$p", config.apiKey.trim())
-            .putString("url_$p", config.baseUrl.trim())
-            .putString("model_$p", config.model.trim())
+        prefs.edit()
+            .putString("active_provider", config.provider.id)
+            .putString("key_${config.provider.id}", config.apiKey)
+            .putString("url_${config.provider.id}", config.baseUrl)
+            .putString("model_${config.provider.id}", config.model)
             .apply()
+    }
+
+    fun loadProfileCard(): UserProfileCard? {
+        val raw = prefs.getString("profile_card_json", null) ?: return null
+        return parseProfileCardJson(raw).getOrNull()
     }
 
     fun saveProfileCard(card: UserProfileCard) {
         val obj = JSONObject().apply {
-            put("seviye", card.level)
-            put("ogrenme_tarzi", card.learningStyle)
-            put("onerilen_baslangic", card.recommendedStartModule)
-            put("ilgi_alanlari", JSONArray(card.interests))
-            put("gerekce", card.reasonTr)
-            put("kaynak", card.source)
+            put("level", card.level)
+            put("learning_style", card.learningStyle)
+            put("recommended_start_module", card.recommendedStartModule)
+            put("interests", JSONArray(card.interests))
+            put("reason_tr", card.reasonTr)
+            put("source", card.source)
         }
-        securePrefs.edit().putString("user_profile_card", obj.toString()).apply()
-    }
-
-    fun loadProfileCard(): UserProfileCard? {
-        val raw = securePrefs.getString("user_profile_card", null) ?: return null
-        return parseProfileCardJson(raw, defaultSource = "saved").getOrNull()
+        prefs.edit().putString("profile_card_json", obj.toString()).apply()
     }
 
     fun clearProfileCard() {
-        securePrefs.edit().remove("user_profile_card").apply()
+        prefs.edit().remove("profile_card_json").apply()
     }
 
-    fun buildDiagnosticPrompt(): String = """
-Geçmiş sohbetlerimizden yapay zekâ kullanım seviyemi, öğrenme tarzımı ve genel ilgi alanlarımı biliyorsun.
-"AI Tezgâhı" adlı uygulamada şu 9 uygulamalı laboratuvar var:
-1: Kaputun Altı (Next-Token Prediction & Temperature)
-2: Doğru İstem ve Karşılaştırma (Prompt Engineering)
-3: Hafıza Sınırı ve Bağlam Çürümesi (Context Window & Context Rot)
-4: Kaynak Yönetimi (Grounding & RAG)
-5: Derin Araştırma ve Kanıt Avı (Deep Research)
-6: İş Yapan Ajanlar (Agentic Workflows)
-7: Kodlama ve Kontrol Sende (Coding Agents)
-8: Hakem ve Maliyet (Evals, Tokens & API Cost)
-9: Zihni Keskin Tutmak (Staying Sharp)
-
-Adımı, yaşımı, adresimi veya özel hayatıma dair HİÇBİR kişisel bilgi yazmadan; sadece bu uygulamanın beni doğru yerden başlatması ve deney örneklerini ilgi alanlarıma uyarlaması için ek açıklama yazmadan sadece aşağıdaki JSON nesnesini üret:
-
+    fun buildDiagnosticPrompt(lang: AppLang = loadLanguage()): String = when (lang) {
+        AppLang.TR -> """
+Beni tanıdığın kadarıyla, gizli kişisel bilgi (ad, adres, sağlık, finans vb.) EKLEMEDEN yalnızca aşağıdaki JSON formatında kısa bir öğrenme tanı kartı üret. Başka açıklama yazma:
 {
-  "seviye": "baslangic | orta | ileri",
-  "ogrenme_tarzi": "uygulamali | gorsel | adim_adim",
-  "onerilen_baslangic": 1,
-  "ilgi_alanlari": ["genel tema 1", "genel tema 2", "genel tema 3"],
-  "gerekce": "Bu modülden başlamamın 1-2 cümlelik nedeni."
+  "level": "baslangic | orta | ileri",
+  "learning_style": "uygulamali | gorsel | analitik",
+  "recommended_start_module": 1,
+  "interests": ["ilgi1", "ilgi2"],
+  "reason_tr": "Neden bu modülden başlanmalı (1 cümle)"
 }
-    """.trimIndent()
+Modül listesi: 1=Kaputun Altı, 2=Prompt, 3=Bağlam Çürümesi, 4=RAG, 5=Derin Araştırma, 6=Ajanlar, 7=Kodlama, 8=Hakem & Maliyet (Evals), 9=Özel Sistemler.
+        """.trimIndent()
+        AppLang.EN -> """
+Based on what you know about me, generate a short privacy-safe learning diagnostic card WITHOUT any personal info (name, address, health, finances). Output ONLY valid JSON:
+{
+  "level": "beginner | intermediate | advanced",
+  "learning_style": "hands-on | visual | analytical",
+  "recommended_start_module": 1,
+  "interests": ["topic1", "topic2"],
+  "reason_tr": "Why start from this module (1 sentence)"
+}
+Modules: 1=Under the Hood, 2=Prompting, 3=Context Rot, 4=RAG, 5=Deep Research, 6=Agents, 7=Coding, 8=Judge & Cost (Evals), 9=Custom Systems.
+        """.trimIndent()
+        AppLang.RU -> """
+На основе того, что ты знаешь обо мне, создай краткую диагностическую карточку обучения БЕЗ личных данных (имя, адрес, здоровье, финансы). Выведи ТОЛЬКО валидный JSON:
+{
+  "level": "начальный | средний | продвинутый",
+  "learning_style": "практический | визуальный | аналитический",
+  "recommended_start_module": 1,
+  "interests": ["тема1", "тема2"],
+  "reason_tr": "Почему стоит начать с этого модуля (1 предложение)"
+}
+Модули: 1=Под капотом, 2=Промптинг, 3=Деградация контекста, 4=RAG, 5=Глубокое исследование, 6=Агенты, 7=Код, 8=Судья и стоимость (Evals), 9=Свои системы.
+        """.trimIndent()
+    }
 
-    fun parseProfileCardJson(input: String, defaultSource: String = "ai_bridge"): Result<UserProfileCard> {
-        return runCatching {
-            val start = input.indexOf('{')
-            val end = input.lastIndexOf('}')
-            if (start == -1 || end == -1 || end <= start) {
-                error("Geçerli bir JSON Tanı Kartı bulunamadı. Süslü parantez { ... } içeren kısmı yapıştır.")
+    fun parseProfileCardJson(raw: String): Result<UserProfileCard> {
+        return try {
+            val start = raw.indexOf('{')
+            val end = raw.lastIndexOf('}')
+            if (start == -1 || end <= start) {
+                return Result.failure(IllegalArgumentException("JSON bloğu ({ ... }) bulunamadı."))
             }
-            val cleanJson = input.substring(start, end + 1)
-            val obj = JSONObject(cleanJson)
-
-            val mod = obj.optInt("onerilen_baslangic", 1).coerceIn(1, 9)
-            val interests = mutableListOf<String>()
-            val arr = obj.optJSONArray("ilgi_alanlari")
-            if (arr != null) {
-                for (i in 0 until arr.length()) {
-                    val item = arr.optString(i).trim()
-                    if (item.isNotEmpty()) interests.add(item)
+            val obj = JSONObject(raw.substring(start, end + 1))
+            val interests = buildList {
+                val arr = obj.optJSONArray("interests")
+                if (arr != null) {
+                    for (i in 0 until arr.length()) {
+                        val s = arr.optString(i).trim()
+                        if (s.isNotBlank()) add(s)
+                    }
                 }
             }
-
-            UserProfileCard(
-                level = obj.optString("seviye", "orta").trim(),
-                learningStyle = obj.optString("ogrenme_tarzi", "uygulamali").trim(),
-                recommendedStartModule = mod,
-                interests = interests.take(5),
-                reasonTr = obj.optString("gerekce", "").trim(),
-                source = obj.optString("kaynak", defaultSource)
+            val rec = obj.optInt("recommended_start_module", 1).coerceIn(1, 9)
+            val reason = obj.optString("reason_tr").ifBlank { obj.optString("reason", "") }
+            Result.success(
+                UserProfileCard(
+                    level = obj.optString("level", "orta"),
+                    learningStyle = obj.optString("learning_style", "uygulamali"),
+                    recommendedStartModule = rec,
+                    interests = interests,
+                    reasonTr = reason,
+                    source = obj.optString("source", "diagnostic")
+                )
             )
+        } catch (e: Exception) {
+            Result.failure(IllegalArgumentException("JSON okunamadı: ${e.message}"))
         }
     }
 }

@@ -1,40 +1,52 @@
 package com.aitezgahi.app.data
 
+enum class AppLang(val code: String, val label: String) {
+    TR("tr", "TR"),
+    EN("en", "EN"),
+    RU("ru", "RU");
+
+    companion object {
+        fun fromCode(code: String?): AppLang =
+            entries.firstOrNull { it.code == code } ?: TR
+    }
+}
+
 enum class AiProvider(
     val id: String,
     val displayName: String,
     val defaultBaseUrl: String,
     val defaultModel: String,
     val requiresKey: Boolean,
-    val inputPricePer1M: Double,
-    val outputPricePer1M: Double
+    val suggestedModels: List<String>
 ) {
     BRIDGE(
         id = "bridge",
-        displayName = "Köprü Modu (Anahtarsız / Kopyala-Yapıştır)",
+        displayName = "Köprü Modu / Bridge",
         defaultBaseUrl = "",
-        defaultModel = "manual",
+        defaultModel = "",
         requiresKey = false,
-        inputPricePer1M = 0.0,
-        outputPricePer1M = 0.0
+        suggestedModels = emptyList()
     ),
     GEMINI(
         id = "gemini",
         displayName = "Google Gemini API",
         defaultBaseUrl = "https://generativelanguage.googleapis.com",
-        defaultModel = "gemini-2.5-flash",
+        defaultModel = "gemini-3.5-flash-lite",
         requiresKey = true,
-        inputPricePer1M = 0.15,
-        outputPricePer1M = 0.60
+        suggestedModels = listOf(
+            "gemini-3.5-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-2.5-pro"
+        )
     ),
     OPENAI(
         id = "openai",
-        displayName = "OpenAI (GPT) API",
+        displayName = "OpenAI API",
         defaultBaseUrl = "https://api.openai.com/v1",
         defaultModel = "gpt-4o-mini",
         requiresKey = true,
-        inputPricePer1M = 0.15,
-        outputPricePer1M = 0.60
+        suggestedModels = listOf("gpt-4o-mini", "gpt-4o", "gpt-4.1-mini")
     ),
     DEEPSEEK(
         id = "deepseek",
@@ -42,35 +54,35 @@ enum class AiProvider(
         defaultBaseUrl = "https://api.deepseek.com/v1",
         defaultModel = "deepseek-chat",
         requiresKey = true,
-        inputPricePer1M = 0.27,
-        outputPricePer1M = 1.10
+        suggestedModels = listOf("deepseek-chat", "deepseek-reasoner")
     ),
     OPENROUTER(
         id = "openrouter",
-        displayName = "OpenRouter (Çoklu Model)",
+        displayName = "OpenRouter API",
         defaultBaseUrl = "https://openrouter.ai/api/v1",
         defaultModel = "google/gemini-2.5-flash",
         requiresKey = true,
-        inputPricePer1M = 0.20,
-        outputPricePer1M = 0.60
+        suggestedModels = listOf(
+            "google/gemini-2.5-flash",
+            "openai/gpt-4o-mini",
+            "deepseek/deepseek-chat"
+        )
     ),
     ANTHROPIC(
         id = "anthropic",
-        displayName = "Anthropic (Claude) API",
+        displayName = "Anthropic Claude API",
         defaultBaseUrl = "https://api.anthropic.com",
         defaultModel = "claude-3-5-haiku-latest",
         requiresKey = true,
-        inputPricePer1M = 0.80,
-        outputPricePer1M = 4.00
+        suggestedModels = listOf("claude-3-5-haiku-latest", "claude-3-7-sonnet-latest")
     ),
     LOCAL(
         id = "local",
-        displayName = "Yerel Motor (Ollama / LM Studio)",
-        defaultBaseUrl = "http://192.168.1.10:11434/v1",
+        displayName = "Yerel / Local (Ollama, LM Studio)",
+        defaultBaseUrl = "http://192.168.1.100:11434/v1",
         defaultModel = "llama3.2",
         requiresKey = false,
-        inputPricePer1M = 0.0,
-        outputPricePer1M = 0.0
+        suggestedModels = listOf("llama3.2", "qwen2.5:7b", "gemma2:9b")
     );
 
     companion object {
@@ -82,21 +94,39 @@ enum class AiProvider(
 data class EngineConfig(
     val provider: AiProvider = AiProvider.BRIDGE,
     val apiKey: String = "",
-    val baseUrl: String = "",
-    val model: String = ""
+    val baseUrl: String = provider.defaultBaseUrl,
+    val model: String = provider.defaultModel
 ) {
-    fun effectiveBaseUrl(): String =
-        baseUrl.ifBlank { provider.defaultBaseUrl }
-
-    fun effectiveModel(): String =
-        model.ifBlank { provider.defaultModel }
-
     fun isReadyForLiveApi(): Boolean {
         if (provider == AiProvider.BRIDGE) return false
         if (provider.requiresKey && apiKey.isBlank()) return false
-        return effectiveBaseUrl().isNotBlank() && effectiveModel().isNotBlank()
+        return baseUrl.isNotBlank() && model.isNotBlank()
     }
 }
+
+data class AiResponse(
+    val text: String,
+    val inputTokens: Int = 0,
+    val outputTokens: Int = 0,
+    val estimatedCostUsd: Double = 0.0,
+    val elapsedMs: Long = 0L,
+    val isEstimatedTokens: Boolean = false,
+    val error: String? = null
+)
+
+data class EvalItem(
+    val criterion: String,
+    val score: Int,
+    val note: String
+)
+
+data class EvalReport(
+    val overallScore: Double,
+    val verdict: String,
+    val items: List<EvalItem>,
+    val rawText: String,
+    val judgeResponse: AiResponse
+)
 
 data class ModuleItem(
     val id: Int,
@@ -117,39 +147,16 @@ data class GlossaryTerm(
 )
 
 data class CurriculumData(
+    val version: String,
     val modules: List<ModuleItem>,
     val glossary: List<GlossaryTerm>
 )
 
 data class UserProfileCard(
-    val level: String = "orta",
-    val learningStyle: String = "uygulamali",
-    val recommendedStartModule: Int = 1,
-    val interests: List<String> = emptyList(),
-    val reasonTr: String = "",
-    val source: String = "manual"
-)
-
-data class AiResponse(
-    val text: String,
-    val inputTokens: Int,
-    val outputTokens: Int,
-    val estimatedCostUsd: Double,
-    val elapsedMs: Long,
-    val isEstimatedTokens: Boolean = false,
-    val error: String? = null
-)
-
-data class EvalScoreItem(
-    val criterion: String,
-    val score: Int,
-    val note: String
-)
-
-data class EvalReport(
-    val overallScore: Double,
-    val verdict: String,
-    val items: List<EvalScoreItem>,
-    val rawText: String,
-    val judgeResponse: AiResponse
+    val level: String,
+    val learningStyle: String,
+    val recommendedStartModule: Int,
+    val interests: List<String>,
+    val reasonTr: String,
+    val source: String = "diagnostic"
 )

@@ -1,0 +1,159 @@
+{
+  "version": "0.2",
+  "modules": [
+    {
+      "id": 1,
+      "titleTr": "Under the Hood",
+      "termEn": "Next-Token Prediction & Temperature",
+      "shortDesc": "The machine doesn't think; it predicts the next piece. Slide the dial and see where it starts making things up.",
+      "level": "Basic",
+      "available": true
+    },
+    {
+      "id": 2,
+      "titleTr": "Prompting & Comparison",
+      "termEn": "Prompt Engineering",
+      "shortDesc": "Run a raw question side-by-side with a structured prompt and measure the quality gap.",
+      "level": "Basic",
+      "available": false
+    },
+    {
+      "id": 3,
+      "titleTr": "Memory Limit & Context Rot",
+      "termEn": "Context Window & Context Rot",
+      "shortDesc": "Watch how early rules fade and noise degrades answers as a conversation grows longer.",
+      "level": "Mid",
+      "available": false
+    },
+    {
+      "id": 4,
+      "titleTr": "Source Grounding",
+      "termEn": "Grounding & RAG",
+      "shortDesc": "Suppress hallucinations by forcing the model to answer strictly from a provided document.",
+      "level": "Mid",
+      "available": false
+    },
+    {
+      "id": 5,
+      "titleTr": "Deep Research & Verification",
+      "termEn": "Deep Research",
+      "shortDesc": "Break large questions into sub-tasks and cross-check conflicting claims.",
+      "level": "Mid",
+      "available": false
+    },
+    {
+      "id": 6,
+      "titleTr": "Action-Taking Agents",
+      "termEn": "Agentic Workflows",
+      "shortDesc": "Move beyond chat to plan-act-verify loops that actually use tools.",
+      "level": "Advanced",
+      "available": false
+    },
+    {
+      "id": 7,
+      "titleTr": "Coding & Staying in Control",
+      "termEn": "Coding Agents",
+      "shortDesc": "Set boundaries, enforce tests, and keep your hands on the wheel when AI writes code.",
+      "level": "Advanced",
+      "available": false
+    },
+    {
+      "id": 8,
+      "titleTr": "Judge & Cost",
+      "termEn": "Evals, Tokens & API Cost",
+      "shortDesc": "Score a model's output with a second AI judge using your own rubric and see real token costs.",
+      "level": "Advanced",
+      "available": true
+    },
+    {
+      "id": 9,
+      "titleTr": "Staying Sharp",
+      "termEn": "Staying Sharp & Custom Systems",
+      "shortDesc": "Avoid passive reliance, build a learning coach, and design your own AI system.",
+      "level": "Advanced",
+      "available": false
+    }
+  ],
+  "glossary": [
+    {
+      "id": "token",
+      "titleTr": "Token",
+      "termEn": "Token",
+      "summary": "The smallest text chunk an AI model processes. Billing and memory limits are counted in tokens, not words.",
+      "example": "A long word like 'engineering' may be split into multiple tokens instead of one.",
+      "linkedModuleId": 8
+    },
+    {
+      "id": "temperature",
+      "titleTr": "Temperature",
+      "termEn": "Temperature",
+      "summary": "Controls how much risk the model takes when picking the next token. Near 0 is predictable; above 1 is creative but prone to fabrication.",
+      "example": "Use 0.1-0.3 for diagnostics and 0.8-1.1 for brainstorming or creative writing.",
+      "linkedModuleId": 1
+    },
+    {
+      "id": "hallucination",
+      "titleTr": "Hallucination",
+      "termEn": "Hallucination",
+      "summary": "When a model confidently invents plausible-sounding but false facts instead of admitting it does not know.",
+      "example": "Citing a non-existent law or a made-up electronic component code as real.",
+      "linkedModuleId": 1
+    },
+    {
+      "id": "system_prompt",
+      "titleTr": "System Prompt",
+      "termEn": "System Prompt",
+      "summary": "Persistent role, tone, and boundary instructions given to the model behind the scenes before the user asks anything.",
+      "example": "'Never guess unknown details; explicitly say you cannot verify them.'",
+      "linkedModuleId": 1
+    },
+    {
+      "id": "context_window",
+      "titleTr": "Context Window",
+      "termEn": "Context Window",
+      "summary": "The total working desk size a model can see at once (system instructions + your messages + past replies).",
+      "example": "Once the desk is full, older notes fall off and the model forgets early instructions.",
+      "linkedModuleId": 3
+    },
+    {
+      "id": "context_rot",
+      "titleTr": "Context Rot",
+      "termEn": "Context Rot",
+      "summary": "Quality degradation that happens when a chat gets long and noisy, even before hitting the hard memory limit.",
+      "example": "A model misses a simple rule in message 50, yet follows it immediately in a fresh chat.",
+      "linkedModuleId": 3
+    },
+    {
+      "id": "evals",
+      "titleTr": "Evals",
+      "termEn": "Evals",
+      "summary": "Measuring AI output quality with written criteria and repeatable scoring instead of gut feeling.",
+      "example": "Scoring every reply 1-5 on Accuracy, Brevity, and Actionability.",
+      "linkedModuleId": 8
+    },
+    {
+      "id": "llm_judge",
+      "titleTr": "LLM-as-a-Judge",
+      "termEn": "LLM-as-a-Judge",
+      "summary": "Using a second prompt or model to audit whether an AI answer followed your exact rules.",
+      "example": "Generating a draft with a fast model, then grading it with a strict judge prompt.",
+      "linkedModuleId": 8
+    },
+    {
+      "id": "byok",
+      "titleTr": "BYOK (Bring Your Own Key)",
+      "termEn": "BYOK",
+      "summary": "Running the app directly with your own API key and no middleman server. Privacy and cost stay under your control.",
+      "example": "Storing your Gemini or DeepSeek key in the device's encrypted vault and paying only for your own tokens.",
+      "linkedModuleId": 8
+    },
+    {
+      "id": "context_transfer",
+      "titleTr": "Context Transfer",
+      "termEn": "Context Transfer",
+      "summary": "Moving a privacy-safe summary of your level and interests from one AI assistant to another.",
+      "example": "Importing a 5-line Diagnostic Card into AI Tezgahi to personalize your starting module.",
+      "linkedModuleId": 1
+    }
+  ]
+}

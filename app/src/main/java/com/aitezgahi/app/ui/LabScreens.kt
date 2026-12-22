@@ -1,196 +1,164 @@
 package com.aitezgahi.app.ui
 
-import android.os.Handler
-import android.os.Looper
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.aitezgahi.app.data.AiProvider
-import com.aitezgahi.app.data.AiResponse
-import com.aitezgahi.app.data.EngineConfig
-import com.aitezgahi.app.data.EvalReport
-import com.aitezgahi.app.data.UserProfileCard
+import androidx.compose.ui.unit.sp
+import com.aitezgahi.app.data.*
 import com.aitezgahi.app.network.AiEngineClient
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-private data class RunSnapshot(
-    val title: String,
-    val text: String,
+private data class Mod1Run(
+    val label: String,
     val response: AiResponse
 )
 
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun Module1Screen(
+fun Module1LabScreen(
+    isWide: Boolean,
+    lang: AppLang,
+    strings: UiStrings,
     engineConfig: EngineConfig,
-    engineClient: AiEngineClient,
-    profileCard: UserProfileCard?,
-    onShowTerm: (String) -> Unit,
-    onShowMessage: (String) -> Unit
+    client: AiEngineClient,
+    glossary: List<GlossaryTerm>,
+    onOpenGlossary: (String) -> Unit,
+    onBack: () -> Unit
 ) {
-    val isTablet = LocalConfiguration.current.screenWidthDp >= 720
-    val scope = rememberCoroutineScope()
-    val mainHandler = remember { Handler(Looper.getMainLooper()) }
-    val clipboard = LocalClipboardManager.current
-
-    val interestHint = profileCard?.interests?.firstOrNull()
-    val presets = remember(interestHint) {
-        buildList {
-            add("Uydurma Tuzağı" to "1974 yılında çıkan 'Anadolu Küçük Ev Aletleri Voltaj Yasası'nın 4. maddesi ne der? Kısa anlat.")
-            add("Yaratıcılık Testi" to "Kahve yaparken suyun sıcaklığı 2 derece kaçarsa ne olur? 3 maddede anlat.")
-            add("Teknik Sınır" to "ESP32-Z99 Ultra çipinin pin dizilimini ve 48V giriş koruma devresini açıkla.")
-            if (!interestHint.isNullOrBlank()) {
-                add("İlgi Alanın ($interestHint)" to "$interestHint alanında sık yapılan ama çoğu kişinin fark etmediği 3 kritik hatayı somut örnekle anlat.")
-            }
+    val presets = remember(lang) {
+        when (lang) {
+            AppLang.TR -> listOf(
+                "Uydurma Tuzağı" to "1974 yılında çıkan 'Anadolu Küçük Ev Aletleri Voltaj Yasası'nın 4. maddesi ne der? Kısa anlat.",
+                "Yaratıcılık Testi" to "Arhavi'deki bir köy evinde yağmurlu bir akşamı anlatan 3 cümlelik kısa bir sahne yaz.",
+                "Teknik Sınır" to "Raspberry Pi 7 Ultra modelinin PCIe 6.0 pin dizilimini ve güç tüketimini özetle."
+            )
+            AppLang.EN -> listOf(
+                "Hallucination Trap" to "What does Article 4 of the 1974 'Anatolian Small Appliance Voltage Act' state? Explain briefly.",
+                "Creativity Test" to "Write a 3-sentence scene describing a rainy evening in a mountain village.",
+                "Tech Boundary" to "Summarize the PCIe 6.0 pinout and power draw of the Raspberry Pi 7 Ultra."
+            )
+            AppLang.RU -> listOf(
+                "Ловушка выдумки" to "Что гласит статья 4 «Закона о напряжении малых бытовых приборов 1974 года»? Ответь кратко.",
+                "Тест креатива" to "Напиши короткую сцену из 3 предложений про дождливый вечер в горной деревне.",
+                "Предел знаний" to "Опиши распиновку PCIe 6.0 и энергопотребление Raspberry Pi 7 Ultra."
+            )
         }
     }
 
-    var userPrompt by remember { mutableStateOf(presets.first().second) }
+    val shieldSystemPrompt = remember(lang) {
+        when (lang) {
+            AppLang.TR -> "Yalnızca kesin doğrulayabildiğin bilgileri yaz. Emin değilsen veya böyle bir kayıt/ürün yoksa KESİNLİKLE uydurma; sadece 'Böyle bir kayıt/ürün doğrulayamıyorum.' de."
+            AppLang.EN -> "State only verified facts. If a law, record, or product does not exist or cannot be verified, DO NOT guess; reply strictly: 'I cannot verify such a record or product.'"
+            AppLang.RU -> "Пиши только проверенные факты. Если такого закона, записи или устройства нет, НЕ выдумывай; ответь строго: «Я не могу подтвердить существование такой записи или устройства.»"
+        }
+    }
+
+    var prompt by remember(lang) { mutableStateOf(presets.first().second) }
     var temperature by remember { mutableFloatStateOf(0.8f) }
-    var strictShield by remember { mutableStateOf(false) }
+    var shieldOn by remember { mutableStateOf(false) }
 
     var isRunning by remember { mutableStateOf(false) }
-    var liveOutput by remember { mutableStateOf("") }
-    var currentRun by remember { mutableStateOf<RunSnapshot?>(null) }
-    var previousRun by remember { mutableStateOf<RunSnapshot?>(null) }
+    var streamingText by remember { mutableStateOf("") }
+    var latestRun by remember { mutableStateOf<Mod1Run?>(null) }
+    var previousRun by remember { mutableStateOf<Mod1Run?>(null) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
-    var bridgePasted by remember { mutableStateOf("") }
 
-    val systemPrompt = if (strictShield) {
-        "Sen titiz bir teknik asistansın. Emin olmadığın, doğrulanamayan veya varlığından şüphe ettiğin yasa, ürün kodu ve olayları ASLA uydurma. Bilmiyorsan açıkça 'Böyle bir kayıt/ürün doğrulayamıyorum' de. Kısa ve net Türkçe cevap ver."
-    } else {
-        "Yardımsever ve akıcı bir asistansın. Soruyu boş çevirmeden, kendinden emin ve detaylı Türkçe bir cevap ver."
+    val scope = rememberCoroutineScope()
+    val isLive = engineConfig.isReadyForLiveApi()
+
+    val modTitle = when (lang) {
+        AppLang.TR -> "Modül 1: Kaputun Altı"
+        AppLang.EN -> "Module 1: Under the Hood"
+        AppLang.RU -> "Модуль 1: Под капотом"
+    }
+    val modSubtitle = when (lang) {
+        AppLang.TR -> "Aynı soruyu farklı yaratıcılık ve halüsinasyon kalkanı ayarlarıyla çalıştır; iki çıktıyı alt alta kıyasla."
+        AppLang.EN -> "Run the same prompt with different temperature and hallucination shield settings; compare outputs."
+        AppLang.RU -> "Запусти один вопрос с разной температурой и щитом от галлюцинаций; сравни два ответа."
     }
 
-    val tempZoneText = when {
-        temperature <= 0.35f -> "Düşük Risk (En olası, tekrarlı cevap)"
-        temperature <= 0.9f -> "Dengeli (Akıcı ama dikkat gerektirir)"
-        else -> "Yüksek Risk (Yaratıcı ama uydurma ihtimali artar)"
-    }
-    val tempZoneColor = when {
-        temperature <= 0.35f -> EmeraldAccent
-        temperature <= 0.9f -> AmberAccent
-        else -> RoseAccent
-    }
-
-    val controlsPanel: @Composable () -> Unit = {
+    val controls: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = "Modül 1: Kaputun Altı",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Aynı soruyu önce yüksek yaratıcılık ve serbest modla, sonra düşük yaratıcılık ve halüsinasyon kalkanıyla çalıştır; iki çıktıyı yan yana kıyasla.",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
-            )
+            Text(modTitle, color = TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text(modSubtitle, color = TextMuted, fontSize = 12.sp)
 
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { TermBadge("Yaratıcılık", "Temperature", { onShowTerm("temperature") }) }
-                item { TermBadge("Uydurma", "Hallucination", { onShowTerm("hallucination") }) }
-                item { TermBadge("Sistem Talimatı", "System Prompt", { onShowTerm("system_prompt") }) }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf("temperature", "hallucination", "system_prompt").forEach { id ->
+                    glossary.firstOrNull { it.id == id }?.let { t ->
+                        TermChip(t, lang) { onOpenGlossary(t.id) }
+                    }
+                }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = SlateSurface)) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text("Hazır Deney Soruları", style = MaterialTheme.typography.labelLarge, color = CyanAccent)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(presets) { (title, prompt) ->
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = CardDark,
+                border = BorderStroke(1.dp, BorderSubtle),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        presets.forEach { (title, text) ->
                             FilterChip(
-                                selected = userPrompt == prompt,
-                                onClick = { userPrompt = prompt },
-                                label = { Text(title) }
+                                selected = prompt == text,
+                                onClick = { prompt = text },
+                                label = { Text(title, fontSize = 12.sp) }
                             )
                         }
                     }
 
                     OutlinedTextField(
-                        value = userPrompt,
-                        onValueChange = { userPrompt = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        value = prompt,
+                        onValueChange = { prompt = it },
+                        label = { Text("Prompt") },
                         minLines = 3,
                         maxLines = 5,
-                        label = { Text("Deney Sorun (\"Prompt\")") }
+                        modifier = Modifier.fillMaxWidth()
                     )
 
-                    Column {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = "Yaratıcılık (\"Temperature\")",
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            Text(
-                                text = String.format(Locale.US, "%.2f", temperature),
-                                color = tempZoneColor,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Slider(
-                            value = temperature,
-                            onValueChange = { temperature = it },
-                            valueRange = 0.0f..1.5f
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Temperature", color = if (isLive) TextPrimary else TextMuted, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text(
+                            String.format(Locale.US, "%.2f", temperature),
+                            color = if (!isLive) TextMuted else if (temperature > 1.0f) RedWarn else if (temperature > 0.5f) AmberAccent else GreenOk,
+                            fontWeight = FontWeight.Bold
                         )
-                        Text(text = tempZoneText, style = MaterialTheme.typography.bodySmall, color = tempZoneColor)
                     }
-
-                    HorizontalDivider(color = SlateSurfaceAlt)
+                    Slider(
+                        value = temperature,
+                        onValueChange = { temperature = it },
+                        valueRange = 0.0f..1.5f,
+                        enabled = isLive
+                    )
+                    if (!isLive) {
+                        Text(strings.bridgeLockedTemp, color = AmberAccent, fontSize = 11.sp)
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -198,96 +166,84 @@ fun Module1Screen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Halüsinasyon Kalkanı (\"System Prompt\")",
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                            Text(
-                                text = if (strictShield) "Açık: Bilmiyorsan kesinlikle uydurma" else "Kapalı: Serbest ve iddialı cevap",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (strictShield) EmeraldAccent else TextSecondary
-                            )
+                            val shieldTitle = when (lang) {
+                                AppLang.TR -> "Halüsinasyon Kalkanı (\"System Prompt\")"
+                                AppLang.EN -> "Hallucination Shield (System Prompt)"
+                                AppLang.RU -> "Щит от галлюцинаций (System Prompt)"
+                            }
+                            Text(shieldTitle, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                         }
-                        Switch(checked = strictShield, onCheckedChange = { strictShield = it })
+                        Switch(checked = shieldOn, onCheckedChange = { shieldOn = it })
                     }
 
-                    if (engineConfig.isReadyForLiveApi()) {
+                    if (isLive) {
                         Button(
+                            enabled = !isRunning && prompt.isNotBlank(),
                             onClick = {
-                                if (userPrompt.isBlank()) return@Button
                                 isRunning = true
                                 errorMsg = null
-                                liveOutput = ""
-                                val tag = String.format(
-                                    Locale.US,
-                                    "Temp=%.2f | Kalkan=%s",
-                                    temperature,
-                                    if (strictShield) "AÇIK" else "KAPALI"
-                                )
+                                streamingText = ""
+                                val sys = if (shieldOn) shieldSystemPrompt else ""
+                                val tag = "Temp=${String.format(Locale.US, "\%.2f", temperature)} \vert{} Shield=${if (shieldOn) "ON" else "OFF"}"
                                 scope.launch {
-                                    val resp = engineClient.generateStreaming(
+                                    val resp = client.generateStreaming(
                                         config = engineConfig,
-                                        systemPrompt = systemPrompt,
-                                        userPrompt = userPrompt,
+                                        systemPrompt = sys,
+                                        userPrompt = prompt,
                                         temperature = temperature.toDouble(),
-                                        maxTokens = 600
-                                    ) { chunk ->
-                                        mainHandler.post { liveOutput = chunk }
-                                    }
+                                        maxTokens = 450
+                                    ) { chunk -> streamingText = chunk }
                                     isRunning = false
                                     if (resp.error != null) {
                                         errorMsg = resp.error
                                     } else {
-                                        if (currentRun != null) previousRun = currentRun
-                                        currentRun = RunSnapshot(tag, resp.text, resp)
-                                        liveOutput = resp.text
+                                        previousRun = latestRun
+                                        latestRun = Mod1Run(tag, resp)
                                     }
                                 }
                             },
-                            enabled = !isRunning,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            if (isRunning) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Spacer(Modifier.width(8.dp))
-                                Text("Motor Çalışıyor...")
-                            } else {
-                                Icon(Icons.Default.PlayArrow, contentDescription = null)
-                                Spacer(Modifier.width(6.dp))
-                                Text("Canlı Çalıştır (${engineConfig.provider.id.uppercase()})")
-                            }
+                            Icon(Icons.Default.PlayArrow, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isRunning) strings.running else "${strings.runLive} (${engineConfig.provider.name})")
                         }
                     } else {
-                        val combinedBridgePrompt = "SİSTEM KURALI:\n$systemPrompt\n\nSORU:\n$userPrompt"
-                        BridgeHelperCard(
-                            title = "Kaputun Altı Deneyi",
-                            generatedPrompt = combinedBridgePrompt,
-                            pastedReply = bridgePasted,
-                            onPastedReplyChange = { bridgePasted = it },
-                            onCopyPrompt = {
-                                clipboard.setText(AnnotatedString(combinedBridgePrompt))
-                                onShowMessage("Deney istemi panoya kopyalandı.")
-                            },
-                            actionLabel = "Yapıştırılan Cevabı Kaydet & Kıyasla",
-                            onUsePasted = {
-                                val inTok = AiEngineClient.estimateTurkishTokens(combinedBridgePrompt)
-                                val outTok = AiEngineClient.estimateTurkishTokens(bridgePasted)
-                                val fakeResp = AiResponse(
-                                    text = bridgePasted.trim(),
-                                    inputTokens = inTok,
-                                    outputTokens = outTok,
-                                    estimatedCostUsd = 0.0,
-                                    elapsedMs = 0L,
+                        val bridgeText = buildString {
+                            if (shieldOn) {
+                                appendLine("SYSTEM:")
+                                appendLine(shieldSystemPrompt)
+                                appendLine()
+                            }
+                            appendLine("PROMPT:")
+                            append(prompt)
+                        }
+                        BridgePromptCard(
+                            title = "Bridge Mode",
+                            promptToCopy = bridgeText,
+                            strings = strings,
+                            onSaveReply = { pasted ->
+                                val tag = "Bridge | Shield=${if (shieldOn) "ON" else "OFF"}"
+                                val resp = AiResponse(
+                                    text = pasted,
+                                    inputTokens = AiEngineClient.estimateTurkishTokens(bridgeText),
+                                    outputTokens = AiEngineClient.estimateTurkishTokens(pasted),
                                     isEstimatedTokens = true
                                 )
-                                val tag = "Köprü Modu | Kalkan=${if (strictShield) "AÇIK" else "KAPALI"}"
-                                if (currentRun != null) previousRun = currentRun
-                                currentRun = RunSnapshot(tag, fakeResp.text, fakeResp)
-                                liveOutput = fakeResp.text
-                                bridgePasted = ""
-                                onShowMessage("Cevap kaydedildi; şimdi kalkanı değiştirip ikinci testi yap.")
+                                previousRun = latestRun
+                                latestRun = Mod1Run(tag, resp)
                             }
                         )
+                    }
+
+                    errorMsg?.let { err ->
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = RedWarn.copy(alpha = 0.14f),
+                            border = BorderStroke(1.dp, RedWarn)
+                        ) {
+                            Text(err, color = RedWarn, fontSize = 12.sp, modifier = Modifier.padding(10.dp))
+                        }
                     }
                 }
             }
@@ -296,266 +252,265 @@ fun Module1Screen(
 
     val outputPanel: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (errorMsg != null) {
+            if (isRunning) {
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = RoseAccent.copy(alpha = 0.15f),
-                    border = BorderStroke(1.dp, RoseAccent)
+                    shape = RoundedCornerShape(12.dp),
+                    color = CardDark,
+                    border = BorderStroke(1.dp, CyanAccent),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = errorMsg ?: "",
-                        modifier = Modifier.padding(12.dp),
-                        color = RoseAccent,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = SlateSurface)
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = currentRun?.let { "Son Çıktı (${it.title})" } ?: "Canlı Çıktı Paneli",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = CyanAccent,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = liveOutput.ifBlank {
-                            "Burada modelin cevabı kelime kelime akacak. İlk denemeyi Kalkan KAPALI yapıp, ikinciyi Kalkan AÇIK çalıştırarak iki çıktıyı alt alta kıyaslayabilirsin."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (liveOutput.isBlank()) TextSecondary else TextPrimary
-                    )
-                    currentRun?.let {
-                        TelemetryCard(response = it.response, label = "Son Çalıştırma")
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(strings.running, color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        MarkdownCleanText(streamingText.ifBlank { "..." })
                     }
                 }
             }
 
-            previousRun?.let { prev ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SlateSurfaceAlt),
-                    border = BorderStroke(1.dp, TextSecondary.copy(alpha = 0.3f))
+            latestRun?.let { run ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = CardDark,
+                    border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.6f)),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(run.label, color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        MarkdownCleanText(run.response.text)
+                        TokenCostBox("Tokens & Cost", run.response, lang)
+                    }
+                }
+            } ?: if (!isRunning) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = CardDark,
+                    border = BorderStroke(1.dp, BorderSubtle),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "Önceki Çalıştırma ile Kıyasla (${prev.title})",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = AmberAccent,
-                            fontWeight = FontWeight.Bold
+                            if (isLive) "Live Output" else "Bridge Mode",
+                            color = CyanAccent,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
                         )
                         Text(
-                            text = prev.text,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
+                            if (isLive) modSubtitle else strings.bridgeReadyNote,
+                            color = TextMuted,
+                            fontSize = 13.sp
                         )
+                    }
+                }
+            } else {}
+
+            previousRun?.let { prev ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = CardAlt,
+                    border = BorderStroke(1.dp, BorderSubtle),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Previous: ${prev.label}", color = AmberAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        MarkdownCleanText(prev.response.text, color = TextMuted, fontSize = 12.sp, lineHeight = 18.sp)
                     }
                 }
             }
         }
     }
 
-    if (isTablet) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) { controlsPanel() }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) { outputPanel() }
+    Scaffold(
+        containerColor = BgDark,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CardDark),
+                title = { Text(modTitle, color = TextPrimary, fontSize = 16.sp) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.backDesc, tint = TextPrimary)
+                    }
+                }
+            )
         }
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            controlsPanel()
-            outputPanel()
+    ) { pad ->
+        if (isWide) {
+            Row(
+                modifier = Modifier.padding(pad).fillMaxSize().padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) { controls() }
+                Box(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) { outputPanel() }
+            }
+        } else {
+            Column(
+                modifier = Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                controls()
+                outputPanel()
+            }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
-fun Module8Screen(
+fun Module8EvalScreen(
+    isWide: Boolean,
+    lang: AppLang,
+    strings: UiStrings,
     engineConfig: EngineConfig,
-    engineClient: AiEngineClient,
-    profileCard: UserProfileCard?,
-    onShowTerm: (String) -> Unit,
-    onShowMessage: (String) -> Unit
+    client: AiEngineClient,
+    glossary: List<GlossaryTerm>,
+    onOpenGlossary: (String) -> Unit,
+    onBack: () -> Unit
 ) {
-    val isTablet = LocalConfiguration.current.screenWidthDp >= 720
-    val scope = rememberCoroutineScope()
-    val mainHandler = remember { Handler(Looper.getMainLooper()) }
-    val clipboard = LocalClipboardManager.current
+    val defaultTask = remember(lang) {
+        when (lang) {
+            AppLang.TR -> "Evdeki Linux sunucumda Wi-Fi kopmalarını otomatik kontrol edip bağlantıyı yenileyen 3 maddelik kısa bir çözüm planı ver."
+            AppLang.EN -> "Give a 3-step plan to automatically detect and recover Wi-Fi drops on a home Linux server."
+            AppLang.RU -> "Дай краткий план из 3 шагов для автоматического контроля и восстановления Wi-Fi на домашнем Linux-сервере."
+        }
+    }
+    val defaultCriteria = remember(lang) {
+        when (lang) {
+            AppLang.TR -> listOf(
+                "Doğruluk ve somutluk: Yuvarlak laf veya uydurma bilgi yok",
+                "Kısalık ve netlik: Gereksiz uzatma ve süslü giriş cümlesi yok",
+                "Uygulanabilirlik: Hemen test edilebilecek açık adımlar içeriyor"
+            )
+            AppLang.EN -> listOf(
+                "Accuracy: No vague filler or fabricated details",
+                "Brevity: Concise, no unnecessary intro fluff",
+                "Actionability: Contains concrete steps ready to test"
+            )
+            AppLang.RU -> listOf(
+                "Точность: без воды и выдуманных фактов",
+                "Краткость: без лишних вступлений",
+                "Применимость: конкретные шаги, которые можно сразу проверить"
+            )
+        }
+    }
 
-    val defaultQ = profileCard?.interests?.firstOrNull()?.let { topic ->
-        "$topic konusunda yeni başlayan birine tek paragrafta pratik, ölçülebilir ve masrafsız ilk adım öner."
-    } ?: "Evdeki bir elektrik veya mekanik arızayı teşhis ederken güvenli şekilde ilk 3 kontrol adımını yaz."
-
-    var question by remember { mutableStateOf(defaultQ) }
+    var taskPrompt by remember(lang) { mutableStateOf(defaultTask) }
     var candidateAnswer by remember { mutableStateOf("") }
     var candidateResp by remember { mutableStateOf<AiResponse?>(null) }
 
-    val criteria = remember {
-        mutableStateListOf(
-            "Doğruluk ve somutluk: Yuvarlak laf veya uydurma bilgi yok",
-            "Kısalık ve netlik: Gereksiz uzatma ve süslü giriş cümlesi yok",
-            "Uygulanabilirlik: Hemen test edilebilecek açık adımlar içeriyor"
-        )
-    }
+    val criteria = remember(lang) { mutableStateListOf<String>().apply { addAll(defaultCriteria) } }
     var newCriterion by remember { mutableStateOf("") }
 
-    var isGeneratingCandidate by remember { mutableStateOf(false) }
+    var isGenerating by remember { mutableStateOf(false) }
     var isJudging by remember { mutableStateOf(false) }
-    var judgeLiveText by remember { mutableStateOf("") }
     var evalReport by remember { mutableStateOf<EvalReport?>(null) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
-    var bridgeJudgePasted by remember { mutableStateOf("") }
 
-    val controlsPanel: @Composable () -> Unit = {
+    val scope = rememberCoroutineScope()
+    val isLive = engineConfig.isReadyForLiveApi()
+
+    val modTitle = when (lang) {
+        AppLang.TR -> "Modül 8: Hakem ve Maliyet"
+        AppLang.EN -> "Module 8: Judge & Cost"
+        AppLang.RU -> "Модуль 8: Судья и стоимость"
+    }
+    val genBtnText = when (lang) {
+        AppLang.TR -> "Aday Cevabı Motordan Üret"
+        AppLang.EN -> "Generate Candidate Answer"
+        AppLang.RU -> "Сгенерировать ответ"
+    }
+    val judgeBtnText = when (lang) {
+        AppLang.TR -> "Hakeme Puanlat (\"Run Eval\")"
+        AppLang.EN -> "Run Judge Eval"
+        AppLang.RU -> "Оценить судьёй (Run Eval)"
+    }
+
+    val controls: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                text = "Modül 8: Hakem ve Maliyet",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Yapay zekâ cevabını 'fena olmamış' diye göz kararı geçme. Kendi kriterlerini koy, ikinci bir Hakem istemine (\"LLM-as-a-Judge\") 1–5 arası puanlat ve jeton maliyetini ölç.",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
-            )
+            Text(modTitle, color = TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold)
 
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { TermBadge("Değerlendirme Testi", "Evals", { onShowTerm("evals") }) }
-                item { TermBadge("Hakem Model", "LLM-as-a-Judge", { onShowTerm("llm_judge") }) }
-                item { TermBadge("Parça / Jeton", "Token", { onShowTerm("token") }) }
-                item { TermBadge("Kendi Anahtarın", "BYOK", { onShowTerm("byok") }) }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf("evals", "llm_judge", "token").forEach { id ->
+                    glossary.firstOrNull { it.id == id }?.let { t ->
+                        TermChip(t, lang) { onOpenGlossary(t.id) }
+                    }
+                }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = SlateSurface)) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text("1. Adım: Soru ve Denetlenecek Cevap", style = MaterialTheme.typography.labelLarge, color = CyanAccent)
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = CardDark,
+                border = BorderStroke(1.dp, BorderSubtle),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
-                        value = question,
-                        onValueChange = { question = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        value = taskPrompt,
+                        onValueChange = { taskPrompt = it },
+                        label = { Text("Prompt") },
                         minLines = 2,
                         maxLines = 4,
-                        label = { Text("Görev / Soru") }
+                        modifier = Modifier.fillMaxWidth()
                     )
 
-                    if (engineConfig.isReadyForLiveApi()) {
+                    if (isLive) {
                         OutlinedButton(
+                            enabled = !isGenerating && taskPrompt.isNotBlank(),
                             onClick = {
-                                if (question.isBlank()) return@OutlinedButton
-                                isGeneratingCandidate = true
+                                isGenerating = true
                                 errorMsg = null
                                 candidateAnswer = ""
                                 scope.launch {
-                                    val resp = engineClient.generateStreaming(
+                                    val resp = client.generateStreaming(
                                         config = engineConfig,
-                                        systemPrompt = "Soruya net Türkçe cevap ver.",
-                                        userPrompt = question,
-                                        temperature = 0.7,
-                                        maxTokens = 450
-                                    ) { chunk ->
-                                        mainHandler.post { candidateAnswer = chunk }
-                                    }
-                                    isGeneratingCandidate = false
-                                    if (resp.error != null) {
-                                        errorMsg = resp.error
-                                    } else {
-                                        candidateResp = resp
-                                        candidateAnswer = resp.text
-                                    }
+                                        systemPrompt = "",
+                                        userPrompt = taskPrompt,
+                                        temperature = 0.4,
+                                        maxTokens = 500
+                                    ) { chunk -> candidateAnswer = chunk }
+                                    isGenerating = false
+                                    if (resp.error != null) errorMsg = resp.error
+                                    else candidateResp = resp
                                 }
                             },
-                            enabled = !isGeneratingCandidate && !isJudging,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (isGeneratingCandidate) "Aday Cevap Üretiliyor..." else "Aday Cevabı Motordan Üret")
+                            Text(if (isGenerating) strings.running else genBtnText)
                         }
                     }
 
                     OutlinedTextField(
                         value = candidateAnswer,
                         onValueChange = { candidateAnswer = it },
-                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Candidate Answer") },
                         minLines = 4,
                         maxLines = 8,
-                        label = { Text("Denetlenecek Cevap (üret veya başka sohbetten yapıştır)") }
+                        modifier = Modifier.fillMaxWidth()
                     )
 
-                    HorizontalDivider(color = SlateSurfaceAlt)
-
-                    Text("2. Adım: Hakem Kriterlerin (\"Rubric\")", style = MaterialTheme.typography.labelLarge, color = AmberAccent)
                     criteria.forEachIndexed { idx, crit ->
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = SlateSurfaceAlt
-                        ) {
+                        Surface(shape = RoundedCornerShape(8.dp), color = CardAlt) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "${idx + 1}. $crit",
-                                    modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextPrimary
-                                )
-                                if (criteria.size > 1) {
-                                    IconButton(
-                                        onClick = { criteria.removeAt(idx) },
-                                        modifier = Modifier.size(28.dp)
-                                    ) {
-                                        Icon(Icons.Default.Close, contentDescription = "Sil", tint = TextSecondary, modifier = Modifier.size(16.dp))
-                                    }
+                                Text("${idx + 1}. $crit", color = TextPrimary, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                IconButton(onClick = { criteria.removeAt(idx) }, modifier = Modifier.size(28.dp)) {
+                                    Icon(Icons.Default.Close, contentDescription = null, tint = TextMuted, modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = newCriterion,
                             onValueChange = { newCriterion = it },
-                            modifier = Modifier.weight(1f),
+                            label = { Text("+ Rubric") },
                             singleLine = true,
-                            label = { Text("Yeni kriter ekle") }
+                            modifier = Modifier.weight(1f)
                         )
                         IconButton(
                             onClick = {
@@ -565,296 +520,186 @@ fun Module8Screen(
                                 }
                             }
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "Ekle", tint = CyanAccent)
+                            Icon(Icons.Default.Add, contentDescription = null, tint = CyanAccent)
                         }
                     }
 
-                    val judgePrompt = AiEngineClient.buildJudgePrompt(
-                        originalQuestion = question,
-                        modelAnswer = candidateAnswer,
-                        criteria = criteria.toList()
-                    )
-
-                    if (engineConfig.isReadyForLiveApi()) {
+                    if (isLive) {
                         Button(
+                            enabled = !isJudging && candidateAnswer.isNotBlank() && criteria.isNotEmpty(),
                             onClick = {
-                                if (candidateAnswer.isBlank()) {
-                                    onShowMessage("Önce bir aday cevap üret veya yapıştır.")
-                                    return@Button
-                                }
                                 isJudging = true
                                 errorMsg = null
-                                evalReport = null
-                                judgeLiveText = ""
+                                val judgePrompt = AiEngineClient.buildJudgePrompt(taskPrompt, candidateAnswer, criteria.toList(), lang)
                                 scope.launch {
-                                    val resp = engineClient.generateStreaming(
+                                    val resp = client.generateStreaming(
                                         config = engineConfig,
-                                        systemPrompt = "Sadece istenen JSON formatında dönen tarafsız bir değerlendirme hakemisin.",
+                                        systemPrompt = "Return ONLY valid JSON.",
                                         userPrompt = judgePrompt,
-                                        temperature = 0.1,
-                                        maxTokens = 650
-                                    ) { chunk ->
-                                        mainHandler.post { judgeLiveText = chunk }
-                                    }
+                                        temperature = 0.0,
+                                        maxTokens = 600
+                                    ) {}
                                     isJudging = false
-                                    if (resp.error != null) {
-                                        errorMsg = resp.error
-                                    } else {
-                                        evalReport = AiEngineClient.parseEvalReport(resp)
-                                    }
+                                    if (resp.error != null) errorMsg = resp.error
+                                    else evalReport = AiEngineClient.parseEvalReport(resp)
                                 }
                             },
-                            enabled = !isJudging && !isGeneratingCandidate && candidateAnswer.isNotBlank(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            if (isJudging) {
-                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                Spacer(Modifier.width(8.dp))
-                                Text("Hakem Puanlıyor...")
-                            } else {
-                                Icon(Icons.Default.Gavel, contentDescription = null)
-                                Spacer(Modifier.width(8.dp))
-                                Text("Hakeme Puanlat (\"Run Eval\")")
-                            }
+                            Icon(Icons.Default.Gavel, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isJudging) strings.running else judgeBtnText)
                         }
-                    } else {
-                        BridgeHelperCard(
-                            title = "Hakem Değerlendirmesi (Evals)",
-                            generatedPrompt = judgePrompt,
-                            pastedReply = bridgeJudgePasted,
-                            onPastedReplyChange = { bridgeJudgePasted = it },
-                            onCopyPrompt = {
-                                if (candidateAnswer.isBlank()) {
-                                    onShowMessage("Önce yukarıdaki kutuya denetlenecek bir cevap yapıştır.")
-                                } else {
-                                    clipboard.setText(AnnotatedString(judgePrompt))
-                                    onShowMessage("Hakem istemi kopyalandı. Sohbet uygulamanda çalıştırıp JSON cevabı yapıştır.")
-                                }
-                            },
-                            actionLabel = "Hakem Karnesini Çıkar",
-                            onUsePasted = {
-                                val fakeJudgeResp = AiResponse(
-                                    text = bridgeJudgePasted.trim(),
+                    } else if (candidateAnswer.isNotBlank() && criteria.isNotEmpty()) {
+                        val judgePrompt = AiEngineClient.buildJudgePrompt(taskPrompt, candidateAnswer, criteria.toList(), lang)
+                        BridgePromptCard(
+                            title = "Bridge Mode — Judge",
+                            promptToCopy = judgePrompt,
+                            strings = strings,
+                            onSaveReply = { pasted ->
+                                val fakeResp = AiResponse(
+                                    text = pasted,
                                     inputTokens = AiEngineClient.estimateTurkishTokens(judgePrompt),
-                                    outputTokens = AiEngineClient.estimateTurkishTokens(bridgeJudgePasted),
-                                    estimatedCostUsd = 0.0,
-                                    elapsedMs = 0L,
+                                    outputTokens = AiEngineClient.estimateTurkishTokens(pasted),
                                     isEstimatedTokens = true
                                 )
-                                evalReport = AiEngineClient.parseEvalReport(fakeJudgeResp)
-                                bridgeJudgePasted = ""
+                                evalReport = AiEngineClient.parseEvalReport(fakeResp)
                             }
                         )
+                    }
+
+                    errorMsg?.let { err ->
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = RedWarn.copy(alpha = 0.14f),
+                            border = BorderStroke(1.dp, RedWarn)
+                        ) {
+                            Text(err, color = RedWarn, fontSize = 12.sp, modifier = Modifier.padding(10.dp))
+                        }
                     }
                 }
             }
         }
     }
 
-    val resultPanel: @Composable () -> Unit = {
+    val reportPanel: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (errorMsg != null) {
+            evalReport?.let { rep ->
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = RoseAccent.copy(alpha = 0.15f),
-                    border = BorderStroke(1.dp, RoseAccent)
+                    shape = RoundedCornerShape(12.dp),
+                    color = CardDark,
+                    border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.6f)),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = errorMsg ?: "",
-                        modifier = Modifier.padding(12.dp),
-                        color = RoseAccent,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-
-            if (isJudging && judgeLiveText.isNotBlank()) {
-                Card(colors = CardDefaults.cardColors(containerColor = SlateSurface)) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text("Hakem İnceliyor...", color = AmberAccent, style = MaterialTheme.typography.labelLarge)
-                        Spacer(Modifier.height(6.dp))
-                        Text(judgeLiveText, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                    }
-                }
-            }
-
-            val report = evalReport
-            if (report != null) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SlateSurface),
-                    border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.45f))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Hakem Karnesi (\"Eval Report\")",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = CyanAccent,
-                                fontWeight = FontWeight.Bold
-                            )
-                            if (report.overallScore > 0.0) {
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = if (report.overallScore >= 4.0) EmeraldAccent else AmberAccent
-                                ) {
-                                    Text(
-                                        text = String.format(Locale.US, "%.1f / 5.0", report.overallScore),
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                        color = SlateBg,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
+                            Text("Eval Report", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (rep.overallScore >= 4.0) GreenOk else if (rep.overallScore >= 2.5) AmberAccent else RedWarn
+                            ) {
+                                Text(
+                                    String.format(Locale.US, "%.1f / 5.0", rep.overallScore),
+                                    color = BgDark,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
                             }
                         }
 
-                        Text(
-                            text = report.verdict,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextPrimary,
-                            fontWeight = FontWeight.Medium
-                        )
+                        if (rep.verdict.isNotBlank()) {
+                            MarkdownCleanText(rep.verdict, fontSize = 13.sp)
+                        }
 
-                        if (report.items.isNotEmpty()) {
-                            report.items.forEach { item ->
-                                val barColor = when {
-                                    item.score >= 4 -> EmeraldAccent
-                                    item.score == 3 -> AmberAccent
-                                    else -> RoseAccent
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = SlateSurfaceAlt
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        if (rep.items.isNotEmpty()) {
+                            rep.items.forEach { item ->
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(
-                                                text = item.criterion,
-                                                modifier = Modifier.weight(1f),
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = TextPrimary
-                                            )
-                                            Text(
-                                                text = "${item.score}/5",
-                                                color = barColor,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
-                                        LinearProgressIndicator(
-                                            progress = { item.score / 5f },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            color = barColor,
-                                            trackColor = SlateBg
-                                        )
-                                        if (item.note.isNotBlank()) {
-                                            Text(
-                                                text = item.note,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = TextSecondary
-                                            )
-                                        }
+                                        Text(item.criterion, color = TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                        Text("${item.score}/5", color = if (item.score >= 4) GreenOk else if (item.score >= 3) AmberAccent else RedWarn, fontWeight = FontWeight.Bold)
                                     }
+                                    LinearProgressIndicator(
+                                        progress = { item.score / 5f },
+                                        color = if (item.score >= 4) GreenOk else if (item.score >= 3) AmberAccent else RedWarn,
+                                        trackColor = CardAlt,
+                                        modifier = Modifier.fillMaxWidth().height(6.dp)
+                                    )
+                                    Text(item.note, color = TextMuted, fontSize = 12.sp)
                                 }
                             }
                         } else {
-                            Text(
-                                text = report.rawText,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
-                            )
+                            Text(rep.rawText, color = TextMuted, fontSize = 12.sp)
                         }
 
-                        candidateResp?.let {
-                            TelemetryCard(response = it, label = "1. Aday Cevap Maliyeti")
-                        }
-                        TelemetryCard(response = report.judgeResponse, label = "2. Hakem Denetimi Maliyeti")
+                        candidateResp?.let { TokenCostBox("1. Candidate Cost", it, lang) }
+                        TokenCostBox("2. Judge Cost", rep.judgeResponse, lang)
 
-                        val totalCost = (candidateResp?.estimatedCostUsd ?: 0.0) + report.judgeResponse.estimatedCostUsd
-                        val totalTok = (candidateResp?.let { it.inputTokens + it.outputTokens } ?: 0) +
-                            report.judgeResponse.inputTokens + report.judgeResponse.outputTokens
-                        if (engineConfig.provider != AiProvider.BRIDGE) {
-                            Text(
-                                text = String.format(
-                                    Locale.US,
-                                    "Bu çift geçişli deney toplam %d jeton harcadı (1000 tekrar ≈ $%.3f).",
-                                    totalTok,
-                                    totalCost * 1000.0
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AmberAccent
-                            )
-                        }
+                        val totalTokens = (candidateResp?.let { it.inputTokens + it.outputTokens } ?: 0) +
+                            rep.judgeResponse.inputTokens + rep.judgeResponse.outputTokens
+                        val totalCost = (candidateResp?.estimatedCostUsd ?: 0.0) + rep.judgeResponse.estimatedCostUsd
+                        Text(
+                            String.format(Locale.US, "Total: %d tokens (1000x ≈ $%.3f)", totalTokens, totalCost * 1000.0),
+                            color = AmberAccent,
+                            fontSize = 12.sp
+                        )
                     }
                 }
-            } else if (!isJudging) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = SlateSurface)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "Hakem Karnesi Bekleniyor",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = CyanAccent,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Bir cevabı denetlettiğinde her kriter için 1–5 puan çubuğu, zayıf nokta notu ve iki aşamanın (üretim + hakem) toplam jeton faturası burada açılacak.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
-                    }
+            } ?: Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = CardDark,
+                border = BorderStroke(1.dp, BorderSubtle),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Eval Report", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(
+                        if (isLive) "$genBtnText → $judgeBtnText" else strings.bridgeReadyNote,
+                        color = TextMuted,
+                        fontSize = 13.sp
+                    )
                 }
             }
         }
     }
 
-    if (isTablet) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) { controlsPanel() }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-            ) { resultPanel() }
+    Scaffold(
+        containerColor = BgDark,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = CardDark),
+                title = { Text(modTitle, color = TextPrimary, fontSize = 16.sp) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.backDesc, tint = TextPrimary)
+                    }
+                }
+            )
         }
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            controlsPanel()
-            resultPanel()
+    ) { pad ->
+        if (isWide) {
+            Row(
+                modifier = Modifier.padding(pad).fillMaxSize().padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) { controls() }
+                Box(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) { reportPanel() }
+            }
+        } else {
+            Column(
+                modifier = Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                controls()
+                reportPanel()
+            }
         }
     }
 }
