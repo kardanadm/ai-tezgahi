@@ -513,7 +513,7 @@ fun Module1LessonScreen(
                         }
 
                         if (tutorMessages.isNotEmpty() && !isTutorThinking) {
-                            val (btnNext, promptNext, btnEx, promptEx, btnSimp, promptSimp) = when (lang) {
+                            val quick = when (lang) {
                                 AppLang.TR -> listOf(
                                     "Devam Et →", "Anladım, sıradaki konuya devam edelim.",
                                     "Örnek Ver", "Bununla ilgili günlük hayattan bir örnek daha verir misin?",
@@ -536,22 +536,22 @@ fun Module1LessonScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Button(
-                                    onClick = { sendToTutor(promptNext) },
+                                    onClick = { sendToTutor(quick[1]) },
                                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                 ) {
-                                    Text(btnNext, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                    Text(quick[0], fontSize = 13.sp, fontWeight = FontWeight.Bold)
                                 }
                                 OutlinedButton(
-                                    onClick = { sendToTutor(promptEx) },
+                                    onClick = { sendToTutor(quick[3]) },
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
-                                    Text(btnEx, fontSize = 12.sp)
+                                    Text(quick[2], fontSize = 12.sp)
                                 }
                                 OutlinedButton(
-                                    onClick = { sendToTutor(promptSimp) },
+                                    onClick = { sendToTutor(quick[5]) },
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
-                                    Text(btnSimp, fontSize = 12.sp)
+                                    Text(quick[4], fontSize = 12.sp)
                                 }
                             }
                         }
