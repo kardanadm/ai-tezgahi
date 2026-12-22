@@ -184,7 +184,7 @@ fun Module1LabScreen(
                                 errorMsg = null
                                 streamingText = ""
                                 val sys = if (shieldOn) shieldSystemPrompt else ""
-                                val tag = "Temp=${String.format(Locale.US, "\%.2f", temperature)} \vert{} Shield=${if (shieldOn) "ON" else "OFF"}"
+                                val tag = "Temp=${String.format(Locale.US, "%.2f", temperature)} | Shield=${if (shieldOn) "ON" else "OFF"}"
                                 scope.launch {
                                     val resp = client.generateStreaming(
                                         config = engineConfig,
