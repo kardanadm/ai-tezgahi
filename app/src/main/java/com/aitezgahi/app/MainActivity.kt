@@ -64,7 +64,7 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
 
             if (activeModuleId != null) {
                 when (activeModuleId) {
-                    1 -> Module1LessonScreen(
+                    1 -> Module1RealScreen(
                         isWide = isWide,
                         lang = lang,
                         strings = strings,

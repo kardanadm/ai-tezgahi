@@ -55,5 +55,77 @@
     "Sokratik Koç Modu, yapay zekâyı 'cevap makinesi' olmaktan çıkarıp kişisel bir ustaya dönüştürür. Bu modda model sana balık vermez; doğru soruları sorarak balığı senin tutmanı sağlar.\n\nEtkili bir Sokratik sistem talimatı:\n'Bana doğrudan nihai çözümü verme. Konuyu tek seferde 1 küçük adıma böl. Her adımda bana kısa bir soru sor, cevabımı değerlendir; yanlışım varsa cevabı söylemek yerine küçük bir ipucu ver ve tekrar denet.'\n\nBu yöntem yeni bir programlama dili, yabancı dil veya iş modeli öğrenirken kalıcılığı katlar.",
     "Rastgele sohbet eden kullanıcı ile profesyonel üretici arasındaki en büyük fark 'Tekrar Kullanılabilir Şablonlar'dır (Personal AI Playbook).\n\nKendi kişisel sistemini 3 klasör gibi kurabilirsin:\n1) Sabit Sistem Talimatları: Kod inceleme, metin sadeleştirme, fikir eleme, çeviri gibi sık yaptığın işler için test edilmiş 5-6 altın şablon.\n2) Bağlam Kartları: Kendi profilin, tercihlerin, teknik altyapın (ör. kullandığın dil/framework) için kısa bir tanıtım bloğu.\n3) Kontrol Listeleri: Çıktıyı yayınlamadan önce baktığın 3-4 maddelik doğrulama filtresi.",
     "Yapay zekâ araçlarını sonsuza kadar incelemek bir öğrenme biçimi gibi görünse de üretim yoksa sadece tüketimdir. Gerçek ustalık, küçük ama somut bir derdi alıp başından sonuna çalışan bir mikro-ürüne veya iş akışına dönüştürdüğünde kazanılır.\n\nDöngüyü tamamla:\n1) Gerçek bir günlük sürtünme veya ihtiyaç seç.\n2) En küçük çalışan sürümü (MVP) 1 haftada ayağa kaldır.\n3) Gerçek 5-10 kişinin kullanımına sun, sert geri bildirimleri topla ve iyileştir.\n\nArtık elinde hem sağlam bir müfredat temeli hem de deneme yapabileceğin canlı bir tezgâh var."
-  ]
+  ],
+  "module_1": {
+    "id": 1,
+    "title": "Ders 1: Yapay Zekâya Giriş (Context Engineering & Kaputun Altı)",
+    "subtitle": "Stanford CS193T 2026 Lecture 1 slaytları, 72 dakikalık ders kaydı ve Assignment 1 esas alınarak kurgulandı.",
+    "source_links": [
+      {
+        "label": "Stanford CS193T Ders Sayfası",
+        "url": "https://web.stanford.edu/class/archive/cs/cs193t/cs193t.1272/"
+      },
+      {
+        "label": "Lecture 1 YouTube Kaydı (Cynthia Bailey)",
+        "url": "https://www.youtube.com/watch?v=I7zvCSGMkoc"
+      },
+      {
+        "label": "Assignment 1: AI Foundations",
+        "url": "https://web.stanford.edu/class/cs193t/assignments/"
+      }
+    ],
+    "sections": [
+      {
+        "heading": "1. Dersin Çerçevesi ve AI Tanımı",
+        "paragraphs": [
+          "CS193T tüm dönemi bağlam mühendisliği (context engineering) etrafında kurar.",
+          "Üretken AI yeni içerik üretirken, sınıflandırıcı (classifier) mevcut girdiyi kategorilere ayırır."
+        ],
+        "callout": "Üretken model yeni çıktı üretir; sınıflandırıcı mevcut girdiyi etiketler."
+      },
+      {
+        "heading": "2. Sonraki Token Tahmini ve Sinir Ağları",
+        "paragraphs": [
+          "LLM'ler metindeki örüntülerden oluşan istatistiksel parmak izleridir ve sonraki token'ı tahmin eder.",
+          "Eğitim bittikten sonra ağırlıklar sabitlenir; sohbet uyumu bağlam penceresindeki içerikten gelir."
+        ],
+        "callout": "Sohbet sırasında ağırlıklar değişmez; bağlam penceresi davranışı etkiler."
+      },
+      {
+        "heading": "3. Eğitim, İnce Ayar ve Çıkarım",
+        "paragraphs": [
+          "Ön eğitim ve ince ayar (RLHF) sonrası çıkarım aşamasında istem ve üretilen metin birlikte okunur."
+        ]
+      },
+      {
+        "heading": "4. Bağlam, Transformer ve Bağlam Penceresi",
+        "paragraphs": [
+          "Dikkat mekanizması kritik bağlama daha yüksek ağırlık verir; bağlam penceresi sonlu bir kaynaktır."
+        ],
+        "callout": "Kara kutu sınırı: Açıklanabilirlik gereken alanlarda klasik modeller tercih edilebilir."
+      },
+      {
+        "heading": "5. Hata Biçimleri",
+        "paragraphs": [
+          "Genelleme halüsinasyon/uydurma riski taşır; ince ayarın aşırısı yaranmacılık ve bariz AI stili doğurur."
+        ]
+      },
+      {
+        "heading": "6. Ek Not (Resmî Lecture 1 Dışı)",
+        "paragraphs": [
+          "BPE ve Türkçe token çarpanı Lecture 1 slaytlarında yer almaz; pratik ek not olarak sunulur."
+        ]
+      }
+    ],
+    "pitfalls": [
+      "Sohbetin ağırlıkları kalıcı güncellediğini sanmak.",
+      "Sınıflandırıcı ile üretken AI'ı karıştırmak.",
+      "Baskı altında kural dayanıklılığını test etmemek."
+    ],
+    "quick_summary": [
+      "Odak: bağlam mühendisliği ve bilinçli sınırlar.",
+      "Eğitim sonrası ağırlıklar sabitlenir.",
+      "Halüsinasyon/insanlaştırma, yaranmacılık ve AI stili izlenmeli."
+    ]
+  }
 }
