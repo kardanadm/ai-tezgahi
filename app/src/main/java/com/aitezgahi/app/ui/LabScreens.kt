@@ -261,7 +261,7 @@ fun Module1LabScreen(
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(strings.running, color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        MarkdownCleanText(streamingText.ifBlank { "..." })
+                        if (streamingText.isBlank()) ThinkingIndicator(lang) else MarkdownCleanText(streamingText)
                     }
                 }
             }

@@ -28,40 +28,6 @@ import com.aitezgahi.app.network.AiEngineClient
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-@Composable
-private fun ThinkingIndicator(lang: AppLang) {
-    val transition = rememberInfiniteTransition(label = "wave")
-    val base = when (lang) {
-        AppLang.TR -> "Düşünüyor"
-        AppLang.EN -> "Thinking"
-        AppLang.RU -> "Думает"
-    }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(base, color = CyanAccent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            repeat(3) { i ->
-                val offsetY by transition.animateFloat(
-                    initialValue = 0f,
-                    targetValue = -6f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(360, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse,
-                        initialStartOffset = StartOffset(i * 120)
-                    ),
-                    label = "dot$i"
-                )
-                Box(
-                    modifier = Modifier
-                        .size(6.dp)
-                        .offset(y = offsetY.dp)
-                        .clip(CircleShape)
-                        .background(CyanAccent)
-                )
-            }
-        }
-    }
-}
-
 private data class TutorMsg(val isUser: Boolean, val text: String)
 private data class LessonRun(val label: String, val response: AiResponse)
 

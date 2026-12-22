@@ -445,7 +445,7 @@ fun EnginesScreen(
                             },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(if (isTesting) "..." else strings.testBtn)
+                            if (isTesting) WaveDots() else Text(strings.testBtn)
                         }
                     }
                 }
