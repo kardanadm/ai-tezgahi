@@ -167,7 +167,7 @@ fun Module1LabScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             val shieldTitle = when (lang) {
-                                AppLang.TR -> "Halüsinasyon Kalkanı (\"System Prompt\")"
+                                AppLang.TR -> "Halüsinasyon Kalkanı (System Prompt)"
                                 AppLang.EN -> "Hallucination Shield (System Prompt)"
                                 AppLang.RU -> "Щит от галлюцинаций (System Prompt)"
                             }
@@ -417,7 +417,7 @@ fun Module8EvalScreen(
         AppLang.RU -> "Сгенерировать ответ"
     }
     val judgeBtnText = when (lang) {
-        AppLang.TR -> "Hakeme Puanlat (\"Run Eval\")"
+        AppLang.TR -> "Hakeme Puanlat (Run Eval)"
         AppLang.EN -> "Run Judge Eval"
         AppLang.RU -> "Оценить судьёй (Run Eval)"
     }
