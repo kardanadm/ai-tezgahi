@@ -467,8 +467,12 @@ fun Module1LessonScreen(
                             }
                         }
 
+                        val tutorScroll = rememberScrollState()
+                        LaunchedEffect(tutorMessages.size, tutorStreaming.length) {
+                            tutorScroll.animateScrollTo(tutorScroll.maxValue)
+                        }
                         Column(
-                            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                            modifier = Modifier.weight(1f).verticalScroll(tutorScroll),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             if (tutorMessages.isEmpty()) {
@@ -506,6 +510,50 @@ fun Module1LessonScreen(
                                 }
                             }
                             tutorError?.let { Text(it, color = RedWarn, fontSize = 12.sp) }
+                        }
+
+                        if (tutorMessages.isNotEmpty() && !isTutorThinking) {
+                            val (btnNext, promptNext, btnEx, promptEx, btnSimp, promptSimp) = when (lang) {
+                                AppLang.TR -> listOf(
+                                    "Devam Et →", "Anladım, sıradaki konuya devam edelim.",
+                                    "Örnek Ver", "Bununla ilgili günlük hayattan bir örnek daha verir misin?",
+                                    "Basitleştir", "Bunu daha basit bir dille özetler misin?"
+                                )
+                                AppLang.EN -> listOf(
+                                    "Continue →", "Got it, let's continue to the next topic.",
+                                    "Example", "Can you give another everyday example of this?",
+                                    "Simplify", "Can you explain this more simply?"
+                                )
+                                AppLang.RU -> listOf(
+                                    "Дальше →", "Понятно, давай перейдём к следующей теме.",
+                                    "Пример", "Можешь привести ещё один пример из жизни?",
+                                    "Проще", "Объясни это ещё проще, пожалуйста."
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Button(
+                                    onClick = { sendToTutor(promptNext) },
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                                ) {
+                                    Text(btnNext, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                }
+                                OutlinedButton(
+                                    onClick = { sendToTutor(promptEx) },
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(btnEx, fontSize = 12.sp)
+                                }
+                                OutlinedButton(
+                                    onClick = { sendToTutor(promptSimp) },
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(btnSimp, fontSize = 12.sp)
+                                }
+                            }
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
