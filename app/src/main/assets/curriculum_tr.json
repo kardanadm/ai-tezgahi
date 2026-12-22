@@ -1,0 +1,159 @@
+{
+  "version": "0.1",
+  "modules": [
+    {
+      "id": 1,
+      "titleTr": "Kaputun Altı",
+      "termEn": "Next-Token Prediction & Temperature",
+      "shortDesc": "Makine düşünmez, sonraki parçayı tahmin eder. Ayarı kaydır ve nerede uydurmaya başladığını canlı gör.",
+      "level": "Temel",
+      "available": true
+    },
+    {
+      "id": 2,
+      "titleTr": "Doğru İstem ve Karşılaştırma",
+      "termEn": "Prompt Engineering",
+      "shortDesc": "Ham soruyla yapılandırılmış istemi yan yana çalıştırıp kalite farkını ölç.",
+      "level": "Temel",
+      "available": false
+    },
+    {
+      "id": 3,
+      "titleTr": "Hafıza Sınırı ve Bağlam Çürümesi",
+      "termEn": "Context Window & Context Rot",
+      "shortDesc": "Sohbet uzadıkça eski kuralların nasıl eridiğini ve gürültünün cevabı nasıl bozduğunu gör.",
+      "level": "Orta",
+      "available": false
+    },
+    {
+      "id": 4,
+      "titleTr": "Kaynak Yönetimi",
+      "termEn": "Grounding & RAG",
+      "shortDesc": "Kafandan atma, sadece şu belgeye bak kuralıyla halüsinasyonu bastırma deneyi.",
+      "level": "Orta",
+      "available": false
+    },
+    {
+      "id": 5,
+      "titleTr": "Derin Araştırma ve Kanıt Avı",
+      "termEn": "Deep Research",
+      "shortDesc": "Büyük soruları alt parçalara bölüp çelişkili iddiaları çapraz kontrol etme.",
+      "level": "Orta",
+      "available": false
+    },
+    {
+      "id": 6,
+      "titleTr": "İş Yapan Ajanlar",
+      "termEn": "Agentic Workflows",
+      "shortDesc": "Sadece konuşan değil; planla, uygula, kontrol et döngüsüyle araç kullanan akışlar.",
+      "level": "İleri",
+      "available": false
+    },
+    {
+      "id": 7,
+      "titleTr": "Kodlama ve Kontrol Sende",
+      "termEn": "Coding Agents",
+      "shortDesc": "Yapay zekâya kod yazdırırken sınır koyma, test ettirme ve direksiyonu bırakmama.",
+      "level": "İleri",
+      "available": false
+    },
+    {
+      "id": 8,
+      "titleTr": "Hakem ve Maliyet",
+      "termEn": "Evals, Tokens & API Cost",
+      "shortDesc": "Bir modelin cevabını kendi kurallarınla ikinci bir yapay zekâ hakemine puanlat, gerçek jeton maliyetini gör.",
+      "level": "İleri",
+      "available": true
+    },
+    {
+      "id": 9,
+      "titleTr": "Zihni Keskin Tutmak",
+      "termEn": "Staying Sharp & Custom Systems",
+      "shortDesc": "Hazırcılığa düşmeden öğrenme koçu kurma ve kendi özel yapay zekâ sistemini tasarlama.",
+      "level": "İleri",
+      "available": false
+    }
+  ],
+  "glossary": [
+    {
+      "id": "token",
+      "titleTr": "Parça / Jeton",
+      "termEn": "Token",
+      "summary": "Yapay zekânın metni böldüğü en küçük parça. Türkçede 1 kelime genellikle 1.5 ile 3 jeton arası tutar; fatura ve hafıza sınırı buna göre hesaplanır.",
+      "example": "'Mühendislik' kelimesi tek parça değil, 'Müh' + 'endis' + 'lik' gibi 3 jeton olarak sayılabilir.",
+      "linkedModuleId": 8
+    },
+    {
+      "id": "temperature",
+      "titleTr": "Yaratıcılık / Risk Ayarı",
+      "termEn": "Temperature",
+      "summary": "Modelin sonraki kelimeyi seçerken ne kadar risk alacağını belirler. 0'a yaklaştıkça en güvenli ve tekrarlı cevabı verir; 1'in üstüne çıktıkça yaratıcılaşır ama uydurma riski hızla artar.",
+      "example": "Teknik arıza teşhisinde 0.1–0.3, hikâye veya fikir üretmede 0.8–1.1 kullanılır.",
+      "linkedModuleId": 1
+    },
+    {
+      "id": "hallucination",
+      "titleTr": "Halüsinasyon / Uydurma",
+      "termEn": "Hallucination",
+      "summary": "Modelin bilmediği bir konuda 'bilmiyorum' demek yerine, istatistiksel olarak kulağa en mantıklı gelen ama gerçekte olmayan bilgiyi kendinden emin şekilde yazmasıdır.",
+      "example": "Var olmayan bir kanun maddesini veya uydurma bir elektronik parça kodunu gerçekmiş gibi aktarmak.",
+      "linkedModuleId": 1
+    },
+    {
+      "id": "system_prompt",
+      "titleTr": "Sistem Talimatı",
+      "termEn": "System Prompt",
+      "summary": "Kullanıcı henüz soru sormadan önce modele arka planda verilen kalıcı rol, üslup ve sınır kurallarıdır.",
+      "example": "'Bilmediğin bir detay sorulursa kesinlikle tahmin etme, sadece Bilmiyorum yaz' kuralı.",
+      "linkedModuleId": 1
+    },
+    {
+      "id": "context_window",
+      "titleTr": "Bağlam Penceresi",
+      "termEn": "Context Window",
+      "summary": "Modelin tek bir cevap üretirken aynı anda görebildiği toplam çalışma masası büyüklüğüdür (senin geçmiş mesajların + modelin cevapları + sistem talimatı).",
+      "example": "Masa dolduğunda en eski notlar masadan düşer ve model sohbetin başındaki kuralı hatırlamaz.",
+      "linkedModuleId": 3
+    },
+    {
+      "id": "context_rot",
+      "titleTr": "Bağlam Çürümesi",
+      "termEn": "Context Rot",
+      "summary": "Hafıza sınırı tam dolmasa bile, konuşma çok uzayıp araya alakasız metinler girdikçe modelin dikkatinin dağılıp hata yapmaya başlamasıdır.",
+      "example": "50 mesajlık uzun bir sohbette modelin basit bir talimatı atlaması, yeni sohbet açınca hemen doğru yapması.",
+      "linkedModuleId": 3
+    },
+    {
+      "id": "evals",
+      "titleTr": "Değerlendirme Testi",
+      "termEn": "Evals",
+      "summary": "Yapay zekâ çıktılarının kalitesini 'göz kararı iyi gibi' demek yerine, yazılı kriterler ve otomatik hakem puanlamasıyla ölçme yöntemidir.",
+      "example": "Her cevabı 'Doğruluk', 'Kısalık' ve 'Kaynak Kanıtı' başlıklarında 1-5 arası puanlatmak.",
+      "linkedModuleId": 8
+    },
+    {
+      "id": "llm_judge",
+      "titleTr": "Hakem Model",
+      "termEn": "LLM-as-a-Judge",
+      "summary": "Bir yapay zekânın ürettiği cevabı, belirlediğin kurallara uyup uymadığı açısından başka bir istemle (veya başka bir modelle) denetletme tekniğidir.",
+      "example": "Hızlı ve ucuz bir modele taslak yazdırıp, daha titiz bir hakem istemiyle açıklarını buldurmak.",
+      "linkedModuleId": 8
+    },
+    {
+      "id": "byok",
+      "titleTr": "Kendi Anahtarını Getir",
+      "termEn": "BYOK (Bring Your Own Key)",
+      "summary": "Uygulamanın ara sunucu olmadan doğrudan kullanıcının kendi API anahtarıyla çalışmasıdır. Gizlilik ve maliyet kontrolü tamamen kullanıcıda kalır.",
+      "example": "Gemini veya DeepSeek API anahtarını cihazdaki şifreli kasaya girip sadece kendi kullandığın jetonu ödemek.",
+      "linkedModuleId": 8
+    },
+    {
+      "id": "context_transfer",
+      "titleTr": "Bağlam Taşıma",
+      "termEn": "Context Transfer",
+      "summary": "Bir yapay zekâda biriken tecrübe veya profil özetini, özel verileri ayıklayarak standart bir kart hâlinde başka bir araca aktarmaktır.",
+      "example": "AI Tezgâhı'ndaki Tanı Kartı ile başka bir yapay zekânın seni tanıyan özetini buraya tek tıkla getirmek.",
+      "linkedModuleId": 1
+    }
+  ]
+}
