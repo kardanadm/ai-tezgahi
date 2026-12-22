@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +41,8 @@ fun UniversalLessonScreen(
     onOpenGlossary: (String) -> Unit,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
+    var fullLessonMode by remember { mutableStateOf(true) }
     var selectedTab by remember(lesson.title) { mutableIntStateOf(0) }
     val tabLabels = remember(lang) {
         when (lang) {
@@ -103,6 +106,12 @@ fun UniversalLessonScreen(
                     ) {
                         Surface(shape = RoundedCornerShape(12.dp), color = CardDark, border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.5f)), modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    val lblFull = when (lang) { AppLang.TR -> "Tam Ders"; AppLang.EN -> "Full Lesson"; AppLang.RU -> "Полный урок" }
+                                    val lblSum = when (lang) { AppLang.TR -> "Hızlı Özet"; AppLang.EN -> "Quick Summary"; AppLang.RU -> "Кратко" }
+                                    FilterChip(selected = fullLessonMode, onClick = { fullLessonMode = true }, label = { Text(lblFull, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) })
+                                    FilterChip(selected = !fullLessonMode, onClick = { fullLessonMode = false }, label = { Text(lblSum, fontSize = 12.sp) })
+                                }
                                 Text(lesson.subtitle, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
                                 Text(lesson.readTime, color = CyanAccent, fontSize = 12.sp)
                                 if (lesson.glossaryIds.isNotEmpty()) {
@@ -114,11 +123,16 @@ fun UniversalLessonScreen(
                                 }
                             }
                         }
-                        lesson.sections.forEach { sec ->
+                        lesson.sections.forEachIndexed { secIdx, sec ->
                             Surface(shape = RoundedCornerShape(12.dp), color = CardDark, border = BorderStroke(1.dp, BorderSubtle), modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(sec.heading, color = CyanAccent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                                     Text(sec.body, color = TextPrimary, fontSize = 14.sp, lineHeight = 21.sp)
+                                    val deepText = remember(lesson.title, lang, secIdx) { DeepLessonLoader.getDeepDive(context, lang, lesson.title, secIdx) }
+                                    if (fullLessonMode && deepText.isNotBlank()) {
+                                        HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 4.dp))
+                                        Text(deepText, color = TextPrimary.copy(alpha = 0.92f), fontSize = 13.5.sp, lineHeight = 21.sp)
+                                    }
                                     if (sec.highlight.isNotBlank()) {
                                         Surface(shape = RoundedCornerShape(8.dp), color = CardAlt, modifier = Modifier.fillMaxWidth()) {
                                             Text(sec.highlight, color = AmberAccent, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.padding(10.dp))
