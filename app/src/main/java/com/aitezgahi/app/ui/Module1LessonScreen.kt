@@ -2,6 +2,10 @@ package com.aitezgahi.app.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +27,40 @@ import com.aitezgahi.app.data.*
 import com.aitezgahi.app.network.AiEngineClient
 import kotlinx.coroutines.launch
 import java.util.Locale
+
+@Composable
+private fun ThinkingIndicator(lang: AppLang) {
+    val transition = rememberInfiniteTransition(label = "wave")
+    val base = when (lang) {
+        AppLang.TR -> "Düşünüyor"
+        AppLang.EN -> "Thinking"
+        AppLang.RU -> "Думает"
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(base, color = CyanAccent, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            repeat(3) { i ->
+                val offsetY by transition.animateFloat(
+                    initialValue = 0f,
+                    targetValue = -6f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(360, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse,
+                        initialStartOffset = StartOffset(i * 120)
+                    ),
+                    label = "dot$i"
+                )
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .offset(y = offsetY.dp)
+                        .clip(CircleShape)
+                        .background(CyanAccent)
+                )
+            }
+        }
+    }
+}
 
 private data class TutorMsg(val isUser: Boolean, val text: String)
 private data class LessonRun(val label: String, val response: AiResponse)
@@ -343,7 +381,7 @@ fun Module1LessonScreen(
                                 Surface(shape = RoundedCornerShape(12.dp), color = CardDark, border = BorderStroke(1.dp, CyanAccent), modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Text(strings.running, color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        MarkdownCleanText(streamingText.ifBlank { "..." })
+                                        if (streamingText.isBlank()) ThinkingIndicator(lang) else MarkdownCleanText(streamingText)
                                     }
                                 }
                             }
@@ -464,7 +502,7 @@ fun Module1LessonScreen(
                             }
                             if (isTutorThinking) {
                                 Surface(shape = RoundedCornerShape(12.dp), color = CardDark, border = BorderStroke(1.dp, CyanAccent), modifier = Modifier.fillMaxWidth()) {
-                                    MarkdownCleanText(tutorStreaming.ifBlank { "..." }, modifier = Modifier.padding(12.dp))
+                                    if (tutorStreaming.isBlank()) Box(Modifier.padding(12.dp)) { ThinkingIndicator(lang) } else MarkdownCleanText(tutorStreaming, modifier = Modifier.padding(12.dp))
                                 }
                             }
                             tutorError?.let { Text(it, color = RedWarn, fontSize = 12.sp) }
