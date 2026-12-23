@@ -1,4 +1,4 @@
-name: AI Tezgahi APK Derle
+name: CS193T Study Companion APK Build
 
 on:
   push:
@@ -9,25 +9,35 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Kodu al
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Java 17 kur
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Gradle 8.9 kur
+      - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Debug APK derle
-        run: gradle assembleDebug --stacktrace
+      - name: Decode release keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "${{ runner.temp }}/release.p12"
 
-      - name: APK dosyasini paketle
+      - name: Build signed Release APK
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/release.p12
+          SIGNING_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          gradle assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk CS193T-Study-v0.2.0.apk
+
+      - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AI-Tezgahi-v0.1-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: CS193T-Study-v0.2.0
+          path: CS193T-Study-v0.2.0.apk
