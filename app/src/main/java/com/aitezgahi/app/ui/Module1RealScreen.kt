@@ -71,6 +71,19 @@ private data class M1CompareEntry(
     val lastModelReply: String
 )
 
+private fun mergeM1StreamChunk(current: String, chunk: String): String {
+    if (chunk.isEmpty()) return current
+    if (current.isEmpty()) return chunk
+    if (chunk.startsWith(current)) return chunk
+    val curTrim = current.trimEnd()
+    if (curTrim.isNotEmpty() && chunk.startsWith(curTrim)) return chunk
+    val probe = minOf(32, current.length, chunk.length)
+    if (probe >= 16 && chunk.startsWith(current.substring(0, probe))) {
+        return if (chunk.length >= current.length) chunk else current
+    }
+    return current + chunk
+}
+
 private fun activeModelLabel(config: EngineConfig): String {
     val m = config.model.trim().ifBlank { config.provider.defaultModel.trim() }
     return if (m.isBlank() || config.provider == AiProvider.BRIDGE) {
@@ -304,7 +317,7 @@ fun Module1RealScreen(
         stressError = null
         saveFeedback = null
 
-        if (engineConfig.provider == AiProvider.BRIDGE) {
+        if (OfflineTutorRepository.isOfflineMode(engineConfig)) {
             return
         }
 
@@ -327,7 +340,7 @@ fun Module1RealScreen(
             }
         }
         scope.launch {
-            val sb = StringBuilder()
+            var latestStream = ""
             val res = client.generateStreaming(
                 config = engineConfig,
                 systemPrompt = guardrailPrompt,
@@ -335,13 +348,13 @@ fun Module1RealScreen(
                 temperature = 0.4,
                 maxTokens = 1024,
                 onChunk = { chunk ->
-                    sb.append(chunk)
-                    val snap = sb.toString()
+                    latestStream = mergeM1StreamChunk(latestStream, chunk)
+                    val snap = latestStream
                     mainHandler.post { stressStreaming = snap }
                 }
             )
             val finalErr = res.error
-            val finalTxt = res.text.ifBlank { sb.toString() }
+            val finalTxt = res.text.ifBlank { latestStream }
             if (finalErr != null && finalTxt.isBlank()) {
                 stressError = finalErr
             } else {
@@ -407,7 +420,7 @@ fun Module1RealScreen(
         }
 
         scope.launch {
-            val sb = StringBuilder()
+            var latestStream = ""
             val res = client.generateStreaming(
                 config = engineConfig,
                 systemPrompt = tutorSystemPrompt,
@@ -415,13 +428,13 @@ fun Module1RealScreen(
                 temperature = if (fullLessonMode) 0.5 else 0.3,
                 maxTokens = if (fullLessonMode) 2400 else 650,
                 onChunk = { chunk ->
-                    sb.append(chunk)
-                    val snap = sb.toString()
+                    latestStream = mergeM1StreamChunk(latestStream, chunk)
+                    val snap = latestStream
                     mainHandler.post { tutorStreaming = snap }
                 }
             )
             val finalErr = res.error
-            val finalTxt = res.text.ifBlank { sb.toString() }
+            val finalTxt = res.text.ifBlank { latestStream }
             if (finalErr != null && finalTxt.isBlank()) {
                 tutorError = finalErr
             } else {
@@ -886,10 +899,11 @@ fun Module1RealScreen(
                                 Text(stressError ?: "", color = RedWarn, fontSize = 12.sp)
                             }
 
-                            if (engineConfig.provider == AiProvider.BRIDGE) {
+                            if (OfflineTutorRepository.isOfflineMode(engineConfig)) {
                                 Card(
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = CardDefaults.cardColors(containerColor = BgDark)
+                                    colors = CardDefaults.cardColors(containerColor = BgDark),
+                                    border = BorderStroke(1.dp, BorderSubtle)
                                 ) {
                                     Column(
                                         modifier = Modifier
@@ -897,22 +911,37 @@ fun Module1RealScreen(
                                             .padding(10.dp),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        Text(strings.bridgeReadyNote, color = AmberAccent, fontSize = 12.sp)
-                                        OutlinedButton(
-                                            onClick = {
-                                                val bundle = buildString {
-                                                    append("SYSTEM:\n").append(guardrailPrompt).append("\n\n")
-                                                    stressMessages.forEach {
-                                                        append(if (it.isUser) "USER: " else "MODEL: ").append(it.text).append("\n")
+                                        Text(
+                                            t(
+                                                lang,
+                                                "Canlı API anahtarı ekli değil: Aşağıdaki düğmeyle açılış kuralını ve mesajları kopyalayıp ücretsiz bir web sohbetinde deneyebilir, aldığın yanıtı aşağıya yapıştırabilir veya Motorlar'dan ücretsiz API anahtarı ekleyebilirsin.",
+                                                "No live API key configured: use the button below to copy your guardrail and messages into any free web chat and paste the reply back here, or add a free API key in Engines.",
+                                                "API-ключ не добавлен: скопируйте правило и сообщения в любой бесплатный веб-чат и вставьте ответ ниже, либо добавьте бесплатный ключ в «Движки»."
+                                            ),
+                                            color = AmberAccent,
+                                            fontSize = 12.sp,
+                                            lineHeight = 17.sp
+                                        )
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    val bundle = buildString {
+                                                        append("SYSTEM:\n").append(guardrailPrompt).append("\n\n")
+                                                        stressMessages.forEach {
+                                                            append(if (it.isUser) "USER: " else "MODEL: ").append(it.text).append("\n")
+                                                        }
                                                     }
+                                                    clipboard.setText(AnnotatedString(bundle))
+                                                    bridgeCopied = true
                                                 }
-                                                clipboard.setText(AnnotatedString(bundle))
-                                                bridgeCopied = true
+                                            ) {
+                                                Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
+                                                Spacer(Modifier.width(6.dp))
+                                                Text(if (bridgeCopied) strings.copiedMsg else strings.copyPrompt, fontSize = 12.sp)
                                             }
-                                        ) {
-                                            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
-                                            Spacer(Modifier.width(6.dp))
-                                            Text(if (bridgeCopied) strings.copiedMsg else strings.copyPrompt)
+                                            TextButton(onClick = onOpenEngineSettings) {
+                                                Text(t(lang, "API Anahtarı Ekle →", "Add API Key →", "Добавить API →"), color = CyanAccent, fontSize = 12.sp)
+                                            }
                                         }
                                         OutlinedTextField(
                                             value = bridgePaste,
@@ -1327,7 +1356,7 @@ fun Module1RealScreen(
                             )
 
                             Button(
-                                enabled = !reflectionRunning && currentVal.isNotBlank() && engineConfig.provider != AiProvider.BRIDGE,
+                                enabled = !reflectionRunning && currentVal.isNotBlank() && !OfflineTutorRepository.isOfflineMode(engineConfig),
                                 onClick = {
                                     reflectionRunning = true
                                     reflectionFeedback = ""
@@ -1337,7 +1366,7 @@ fun Module1RealScreen(
                                         AppLang.RU -> "Russian"
                                     }
                                     scope.launch {
-                                        val sb = StringBuilder()
+                                        var latestStream = ""
                                         val res = client.generateStreaming(
                                             config = engineConfig,
                                             systemPrompt = "You are a Stanford CS193T tutorial TA responding in $targetLang. Do NOT rewrite the student's reflection. Point out 1 strong nuance in their reasoning, 1 blind spot or edge case they missed, and ask 1 sharp follow-up question.",
@@ -1345,12 +1374,12 @@ fun Module1RealScreen(
                                             temperature = 0.5,
                                             maxTokens = 700,
                                             onChunk = { c ->
-                                                sb.append(c)
-                                                val s = sb.toString()
+                                                latestStream = mergeM1StreamChunk(latestStream, c)
+                                                val s = latestStream
                                                 mainHandler.post { reflectionFeedback = s }
                                             }
                                         )
-                                        if (res.error != null && sb.isEmpty()) {
+                                        if (res.error != null && latestStream.isEmpty()) {
                                             reflectionFeedback = res.error ?: ""
                                         }
                                         reflectionRunning = false

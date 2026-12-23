@@ -10,6 +10,20 @@ An independent, non-commercial, trilingual (**Turkish / English / Russian**) And
 
 Watching lectures passively isn't how everyone learns best. This companion turns CS193T concepts into **interactive diagrams**, **hands-on prompting labs**, and an **in-app step-by-step guide**—designed especially for self-learners who learn by clicking, testing, and breaking things, including non-English speakers (every English lecture example is paired with clear Turkish and Russian translations).
 
+## Screenshots
+
+| Lecture 1 — Interactive Diagram & Official Sources | Lecture 1 — Guardrail Stress-Test Lab (Live) |
+| :---: | :---: |
+| ![Lecture 1 Context Overflow & Sources](docs/screenshots/01-lecture1-diagram-sources.jpg) | ![Lecture 1 Stress-Test Lab](docs/screenshots/02-lecture1-lab-stress-test.jpg) |
+
+| Lecture 1 — Cross-Model Compare & Reflection | Lecture 2 — Observability & Lost in the Middle |
+| :---: | :---: |
+| ![Lecture 1 Saved Comparisons & Reflection](docs/screenshots/03-lecture1-lab-compare-reflection.jpg) | ![Lecture 2 Observability & Lost in the Middle Diagrams](docs/screenshots/04-lecture2-diagrams.jpg) |
+
+| Offline Guide Mode (EN — No API Key Required) | Offline Guide Mode (TR — With Inline Translations) |
+| :---: | :---: |
+| ![Offline Guide Mode English](docs/screenshots/05-offline-guide-en.jpg) | ![Offline Guide Mode Turkish](docs/screenshots/06-offline-guide-tr.jpg) |
+
 ## Current Progress
 
 | Module | Topic | Status | Included Features |

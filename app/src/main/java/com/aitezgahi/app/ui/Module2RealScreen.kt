@@ -73,6 +73,19 @@ private data class M2CompareEntry(
     val lastModelReply: String
 )
 
+private fun mergeM2StreamChunk(current: String, chunk: String): String {
+    if (chunk.isEmpty()) return current
+    if (current.isEmpty()) return chunk
+    if (chunk.startsWith(current)) return chunk
+    val curTrim = current.trimEnd()
+    if (curTrim.isNotEmpty() && chunk.startsWith(curTrim)) return chunk
+    val probe = minOf(32, current.length, chunk.length)
+    if (probe >= 16 && chunk.startsWith(current.substring(0, probe))) {
+        return if (chunk.length >= current.length) chunk else current
+    }
+    return current + chunk
+}
+
 private fun activeM2ModelLabel(config: EngineConfig): String {
     val m = config.model.trim().ifBlank { config.provider.defaultModel.trim() }
     return if (m.isBlank() || config.provider == AiProvider.BRIDGE) {
@@ -357,7 +370,7 @@ fun Module2RealScreen(
             }
         }
         scope.launch {
-            val sb = StringBuilder()
+            var latestStream = ""
             val res = client.generateStreaming(
                 config = engineConfig,
                 systemPrompt = labSystemPrompt,
@@ -365,13 +378,13 @@ fun Module2RealScreen(
                 temperature = 0.45,
                 maxTokens = 1400,
                 onChunk = { chunk ->
-                    sb.append(chunk)
-                    val snap = sb.toString()
+                    latestStream = mergeM2StreamChunk(latestStream, chunk)
+                    val snap = latestStream
                     mainHandler.post { labStreaming = snap }
                 }
             )
             val finalErr = res.error
-            val finalTxt = res.text.ifBlank { sb.toString() }
+            val finalTxt = res.text.ifBlank { latestStream }
             if (finalErr != null && finalTxt.isBlank()) {
                 labError = finalErr
             } else {
@@ -434,7 +447,7 @@ fun Module2RealScreen(
         }
 
         scope.launch {
-            val sb = StringBuilder()
+            var latestStream = ""
             val res = client.generateStreaming(
                 config = engineConfig,
                 systemPrompt = tutorSystemPrompt,
@@ -442,13 +455,13 @@ fun Module2RealScreen(
                 temperature = if (fullLessonMode) 0.5 else 0.3,
                 maxTokens = if (fullLessonMode) 2400 else 650,
                 onChunk = { chunk ->
-                    sb.append(chunk)
-                    val snap = sb.toString()
+                    latestStream = mergeM2StreamChunk(latestStream, chunk)
+                    val snap = latestStream
                     mainHandler.post { tutorStreaming = snap }
                 }
             )
             val finalErr = res.error
-            val finalTxt = res.text.ifBlank { sb.toString() }
+            val finalTxt = res.text.ifBlank { latestStream }
             if (finalErr != null && finalTxt.isBlank()) {
                 tutorError = finalErr
             } else {
@@ -1580,7 +1593,7 @@ fun Module2RealScreen(
                                         AppLang.RU -> "Russian"
                                     }
                                     scope.launch {
-                                        val sb = StringBuilder()
+                                        var latestStream = ""
                                         val res = client.generateStreaming(
                                             config = engineConfig,
                                             systemPrompt = "You are a Stanford CS193T Week 2 tutorial TA responding in $targetLang. Do NOT rewrite the student's reflection. Point out 1 strong concrete idea in their plan, 1 realistic blind spot (e.g., an alarm that relies only on willpower), and ask 1 sharp follow-up question.",
@@ -1588,12 +1601,12 @@ fun Module2RealScreen(
                                             temperature = 0.5,
                                             maxTokens = 700,
                                             onChunk = { c ->
-                                                sb.append(c)
-                                                val s = sb.toString()
+                                                latestStream = mergeM2StreamChunk(latestStream, c)
+                                                val s = latestStream
                                                 mainHandler.post { reflectionFeedback = s }
                                             }
                                         )
-                                        if (res.error != null && sb.isEmpty()) {
+                                        if (res.error != null && latestStream.isEmpty()) {
                                             reflectionFeedback = res.error ?: ""
                                         }
                                         reflectionRunning = false
