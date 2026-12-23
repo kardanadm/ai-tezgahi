@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,7 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
     var engineConfig by remember { mutableStateOf(repo.loadEngineConfig()) }
     var profileCard by remember { mutableStateOf(repo.loadProfileCard()) }
     var activeTab by remember { mutableStateOf(MainTab.WORKBENCH) }
-    var activeModuleId by remember { mutableStateOf<Int?>(null) }
+    var activeModuleId by rememberSaveable { mutableStateOf<Int?>(null) }
     var popupTerm by remember { mutableStateOf<GlossaryTerm?>(null) }
 
     val onChangeLang: (AppLang) -> Unit = { newLang ->
@@ -60,7 +61,7 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
             val isWide = maxWidth >= 800.dp
 
-            var openModule8SpecialLab by remember { mutableStateOf(false) }
+            var openModule8SpecialLab by rememberSaveable { mutableStateOf(false) }
 
             if (activeModuleId != null) {
                 when (activeModuleId) {

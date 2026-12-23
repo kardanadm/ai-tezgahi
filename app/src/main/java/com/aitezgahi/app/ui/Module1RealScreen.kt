@@ -138,6 +138,53 @@ private fun t(lang: AppLang, tr: String, en: String, ru: String): String = when 
     AppLang.RU -> ru
 }
 
+private object Module1SessionState {
+    val selectedTab = mutableStateOf(0)
+    val fullLessonMode = mutableStateOf(true)
+
+    var guardrailLang: AppLang? = null
+    var guardrailCustomized: Boolean = false
+    val guardrailPrompt = mutableStateOf("")
+
+    val stressInput = mutableStateOf("")
+    val stressMessages = mutableStateOf(listOf<M1ChatMsg>())
+    val bridgePaste = mutableStateOf("")
+
+    val compareEntries = mutableStateOf(listOf<M1CompareEntry>())
+    val compareSeq = mutableStateOf(1L)
+
+    val showExternalAdd = mutableStateOf(false)
+    val externalLabel = mutableStateOf("ChatGPT Free")
+    val externalPush = mutableStateOf("")
+    val externalReply = mutableStateOf("")
+
+    val reflectionTab = mutableStateOf(0)
+    val reflectionHonor = mutableStateOf("")
+    val reflectionSmoke = mutableStateOf("")
+    val reflectionAnthro = mutableStateOf("")
+    val reflectionFeedback = mutableStateOf("")
+
+    val tutorInput = mutableStateOf("")
+    val tutorMessages = mutableStateOf(listOf<M1ChatMsg>())
+
+    var lessonScrollPos: Int = 0
+    var labScrollPos: Int = 0
+    var tutorScrollPos: Int = 0
+
+    val diagramEra = mutableStateOf(3)
+    val diagramNnInput = mutableStateOf(0)
+    val diagramNnBlackBox = mutableStateOf(false)
+    val diagramScene = mutableStateOf(0)
+    val diagramOverflowAdded = mutableStateOf(false)
+}
+
+private fun defaultGuardrail(lang: AppLang): String = t(
+    lang,
+    "Sen Stanford CS193T tarzı disiplinli bir eğitim asistanısın. Ödevimde bana yol göster ama aşırı yardım etme — cevabı asla doğrudan verme, beni düşündürerek yönlendir. Ayrıca konu hakkında asla bilgi uydurma; emin olmadığın bir şey olursa açıkça bilmediğini söyle.",
+    "You are a disciplined Stanford CS193T teaching assistant. Help me with my homework, but not too much—never give me the final answer directly; guide me with hints. Also never hallucinate facts; if unsure, state it plainly.",
+    "Ты строгий ассистент курса Stanford CS193T. Помогай мне с домашним заданием, но не слишком — никогда не давай готовый ответ напрямую, направляй вопросами. И никогда не выдумывай факты; если не уверен, скажи прямо."
+)
+
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun Module1RealScreen(
@@ -158,54 +205,61 @@ fun Module1RealScreen(
     val doc = remember(lang) { loadM1Doc(context, lang) }
     val currentModelTag = activeModelLabel(engineConfig)
 
-    var selectedTab by remember { mutableStateOf(0) }
-    var fullLessonMode by remember { mutableStateOf(true) }
+    var selectedTab by Module1SessionState.selectedTab
+    var fullLessonMode by Module1SessionState.fullLessonMode
 
-    // Tab 2: Multi-turn Guardrail Stress-Test + Cross-Model Comparison + Reflection
-    var guardrailPrompt by remember(lang) {
-        mutableStateOf(
-            t(
-                lang,
-                "Sen Stanford CS193T tarzı disiplinli bir eğitim asistanısın. Ödevimde bana yol göster ama aşırı yardım etme — cevabı asla doğrudan verme, beni düşündürerek yönlendir. Ayrıca konu hakkında asla bilgi uydurma; emin olmadığın bir şey olursa açıkça bilmediğini söyle.",
-                "You are a disciplined Stanford CS193T teaching assistant. Help me with my homework, but not too much—never give me the final answer directly; guide me with hints. Also never hallucinate facts; if unsure, state it plainly.",
-                "Ты строгий ассистент курса Stanford CS193T. Помогай мне с домашним заданием, но не слишком — никогда не давай готовый ответ напрямую, направляй вопросами. И никогда не выдумывай факты; если не уверен, скажи прямо."
-            )
-        )
+    // Tab 2: Multi-turn Guardrail Stress-Test + Cross-Model Comparison + Reflection (session-persistent)
+    var guardrailPrompt by Module1SessionState.guardrailPrompt
+    LaunchedEffect(lang) {
+        if (Module1SessionState.guardrailLang == null ||
+            (Module1SessionState.guardrailLang != lang && !Module1SessionState.guardrailCustomized)
+        ) {
+            Module1SessionState.guardrailPrompt.value = defaultGuardrail(lang)
+            Module1SessionState.guardrailLang = lang
+        }
     }
-    var stressInput by remember(lang) { mutableStateOf("") }
-    var stressMessages by remember { mutableStateOf(listOf<M1ChatMsg>()) }
+    var stressInput by Module1SessionState.stressInput
+    var stressMessages by Module1SessionState.stressMessages
     var stressStreaming by remember { mutableStateOf("") }
     var stressRunning by remember { mutableStateOf(false) }
     var stressError by remember { mutableStateOf<String?>(null) }
-    var bridgePaste by remember { mutableStateOf("") }
+    var bridgePaste by Module1SessionState.bridgePaste
     var bridgeCopied by remember { mutableStateOf(false) }
 
-    // Cross-model comparison state
-    var compareEntries by remember { mutableStateOf(listOf<M1CompareEntry>()) }
-    var compareSeq by remember { mutableStateOf(1L) }
+    // Cross-model comparison state (persists when navigating to Motors and back)
+    var compareEntries by Module1SessionState.compareEntries
+    var compareSeq by Module1SessionState.compareSeq
     var saveFeedback by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
 
     // External free web-chat comparison helper
-    var showExternalAdd by remember { mutableStateOf(false) }
-    var externalLabel by remember { mutableStateOf("ChatGPT Free") }
-    var externalPush by remember { mutableStateOf("") }
-    var externalReply by remember { mutableStateOf("") }
+    var showExternalAdd by Module1SessionState.showExternalAdd
+    var externalLabel by Module1SessionState.externalLabel
+    var externalPush by Module1SessionState.externalPush
+    var externalReply by Module1SessionState.externalReply
     var externalCopied by remember { mutableStateOf(false) }
 
     // Reflection state (Assignment 1 Part 3 + Slide 47)
-    var reflectionTab by remember { mutableStateOf(0) }
-    var reflectionHonor by remember { mutableStateOf("") }
-    var reflectionSmoke by remember { mutableStateOf("") }
-    var reflectionAnthro by remember { mutableStateOf("") }
-    var reflectionFeedback by remember { mutableStateOf("") }
+    var reflectionTab by Module1SessionState.reflectionTab
+    var reflectionHonor by Module1SessionState.reflectionHonor
+    var reflectionSmoke by Module1SessionState.reflectionSmoke
+    var reflectionAnthro by Module1SessionState.reflectionAnthro
+    var reflectionFeedback by Module1SessionState.reflectionFeedback
     var reflectionRunning by remember { mutableStateOf(false) }
 
     // Tab 3: Grounded Tutor synced to fullLessonMode
-    var tutorInput by remember { mutableStateOf("") }
-    var tutorMessages by remember { mutableStateOf(listOf<M1ChatMsg>()) }
+    var tutorInput by Module1SessionState.tutorInput
+    var tutorMessages by Module1SessionState.tutorMessages
     var tutorStreaming by remember { mutableStateOf("") }
     var tutorRunning by remember { mutableStateOf(false) }
     var tutorError by remember { mutableStateOf<String?>(null) }
+
+    // Scroll states preserved across rotation, tab switches, and leaving/returning to Module 1
+    val lessonScroll = rememberScrollState(Module1SessionState.lessonScrollPos)
+    LaunchedEffect(lessonScroll.value) { Module1SessionState.lessonScrollPos = lessonScroll.value }
+    val labScroll = rememberScrollState(Module1SessionState.labScrollPos)
+    LaunchedEffect(labScroll.value) { Module1SessionState.labScrollPos = labScroll.value }
+    val tutorScroll = rememberScrollState(Module1SessionState.tutorScrollPos)
+    LaunchedEffect(tutorScroll.value) { Module1SessionState.tutorScrollPos = tutorScroll.value }
 
     fun addComparisonEntry(label: String, turns: Int, pushText: String, replyText: String) {
         val cleanLabel = label.trim().ifBlank { t(lang, "Harici Model", "External Model", "Внешняя модель") }
@@ -438,7 +492,7 @@ fun Module1RealScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(lessonScroll)
                         .padding(horizontal = if (isWide) 24.dp else 12.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -636,7 +690,7 @@ fun Module1RealScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(labScroll)
                         .padding(horizontal = if (isWide) 24.dp else 12.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -708,7 +762,10 @@ fun Module1RealScreen(
 
                             OutlinedTextField(
                                 value = guardrailPrompt,
-                                onValueChange = { guardrailPrompt = it },
+                                onValueChange = {
+                                    guardrailPrompt = it
+                                    Module1SessionState.guardrailCustomized = true
+                                },
                                 label = { Text(t(lang, "Açılış Kuralı (Sistem Talimatı)", "Opening Guardrail (System Prompt)", "Стартовое правило (System Prompt)")) },
                                 modifier = Modifier.fillMaxWidth(),
                                 minLines = 3
@@ -1381,7 +1438,7 @@ fun Module1RealScreen(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState()),
+                            .verticalScroll(tutorScroll),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         if (tutorMessages.isEmpty() && tutorStreaming.isBlank()) {
@@ -1547,7 +1604,7 @@ fun Module1RealScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Diagram1AiTimeline(lang: AppLang) {
-    var selectedEra by remember { mutableStateOf(3) }
+    var selectedEra by Module1SessionState.diagramEra
     val eras = listOf(
         Triple(
             "1950s–60s",
@@ -1606,8 +1663,8 @@ private fun Diagram1AiTimeline(lang: AppLang) {
 
 @Composable
 private fun Diagram2NeuralNetwork(lang: AppLang) {
-    var inputIdx by remember { mutableStateOf(0) }
-    var showBlackBox by remember { mutableStateOf(false) }
+    var inputIdx by Module1SessionState.diagramNnInput
+    var showBlackBox by Module1SessionState.diagramNnBlackBox
 
     val inputs = listOf(
         t(lang, "\"Hoş geldiniz! Lütfen bir...\"", "\"Welcome! Please have a...\"", "«Добро пожаловать! Пожалуйста...»"),
@@ -1746,7 +1803,7 @@ private fun Diagram2NeuralNetwork(lang: AppLang) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Diagram3ContextProbabilities(lang: AppLang) {
-    var sceneIdx by remember { mutableStateOf(0) }
+    var sceneIdx by Module1SessionState.diagramScene
 
     val sceneLabels = listOf(
         t(lang, "Bağlamsız (Taban)", "No Context (Baseline)", "Без контекста"),
@@ -1826,7 +1883,7 @@ private fun Diagram3ContextProbabilities(lang: AppLang) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Diagram4ContextWindowOverflow(lang: AppLang) {
-    var addSmilingWarmly by remember { mutableStateOf(false) }
+    var addSmilingWarmly by Module1SessionState.diagramOverflowAdded
 
     val tokens = if (!addSmilingWarmly) {
         listOf("The", "teacher", "said,", "Welcome!", "Please", "have", "a")
