@@ -152,7 +152,7 @@
       "titleTr": "Bağlam Taşıma",
       "termEn": "Context Transfer",
       "summary": "Bir yapay zekâda biriken tecrübe veya profil özetini, özel verileri ayıklayarak standart bir kart hâlinde başka bir araca aktarmaktır.",
-      "example": "AI Tezgâhı'ndaki Tanı Kartı ile başka bir yapay zekânın seni tanıyan özetini buraya tek tıkla getirmek.",
+      "example": "CS193T Study Companion'daki Tanı Kartı ile başka bir yapay zekânın seni tanıyan özetini buraya tek tıkla getirmek.",
       "linkedModuleId": 1
     }
   ]

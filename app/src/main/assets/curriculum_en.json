@@ -152,7 +152,7 @@
       "titleTr": "Context Transfer",
       "termEn": "Context Transfer",
       "summary": "Moving a privacy-safe summary of your level and interests from one AI assistant to another.",
-      "example": "Importing a 5-line Diagnostic Card into AI Tezgahi to personalize your starting module.",
+      "example": "Importing a 5-line Diagnostic Card into CS193T Study Companion to personalize your starting module.",
       "linkedModuleId": 1
     }
   ]

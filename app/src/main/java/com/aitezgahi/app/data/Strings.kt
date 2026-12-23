@@ -45,7 +45,7 @@ data class UiStrings(
 
 fun stringsFor(lang: AppLang): UiStrings = when (lang) {
     AppLang.TR -> UiStrings(
-        appTitle = "AI Tezgâhı v0.2",
+        appTitle = "CS193T Study Companion v0.2",
         tabWorkbench = "Tezgâh",
         tabDiagnostic = "Tanı Kartı",
         tabEngines = "Motorlar",
@@ -87,7 +87,7 @@ fun stringsFor(lang: AppLang): UiStrings = when (lang) {
         backDesc = "Geri"
     )
     AppLang.EN -> UiStrings(
-        appTitle = "AI Workbench v0.2",
+        appTitle = "CS193T Study Companion v0.2",
         tabWorkbench = "Workbench",
         tabDiagnostic = "Card",
         tabEngines = "Engines",
@@ -129,7 +129,7 @@ fun stringsFor(lang: AppLang): UiStrings = when (lang) {
         backDesc = "Back"
     )
     AppLang.RU -> UiStrings(
-        appTitle = "ИИ-Верстак v0.2",
+        appTitle = "CS193T Study Companion v0.2",
         tabWorkbench = "Верстак",
         tabDiagnostic = "Карточка",
         tabEngines = "Движки",
