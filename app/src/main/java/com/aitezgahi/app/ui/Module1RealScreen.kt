@@ -14,7 +14,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
@@ -54,14 +57,28 @@ private data class M1LessonDoc(
     val sources: List<M1SourceLink>
 )
 
-private data class M1ChatMsg(val isUser: Boolean, val text: String)
+private data class M1ChatMsg(
+    val isUser: Boolean,
+    val text: String,
+    val modelTag: String = ""
+)
 
 private data class M1CompareEntry(
+    val id: Long,
     val providerLabel: String,
     val turnsCount: Int,
     val lastUserPush: String,
     val lastModelReply: String
 )
+
+private fun activeModelLabel(config: EngineConfig): String {
+    val m = config.model.trim().ifBlank { config.provider.defaultModel.trim() }
+    return if (m.isBlank() || config.provider == AiProvider.BRIDGE) {
+        config.provider.displayName
+    } else {
+        "${config.provider.displayName} • $m"
+    }
+}
 
 private fun loadM1Doc(context: android.content.Context, lang: AppLang): M1LessonDoc {
     val file = "cs193t_module1_${lang.code}.json"
@@ -139,11 +156,12 @@ fun Module1RealScreen(
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
     val doc = remember(lang) { loadM1Doc(context, lang) }
+    val currentModelTag = activeModelLabel(engineConfig)
 
     var selectedTab by remember { mutableStateOf(0) }
     var fullLessonMode by remember { mutableStateOf(true) }
 
-    // Tab 2: Multi-turn Guardrail Stress-Test + Model Compare + Reflection
+    // Tab 2: Multi-turn Guardrail Stress-Test + Cross-Model Comparison + Reflection
     var guardrailPrompt by remember(lang) {
         mutableStateOf(
             t(
@@ -161,7 +179,18 @@ fun Module1RealScreen(
     var stressError by remember { mutableStateOf<String?>(null) }
     var bridgePaste by remember { mutableStateOf("") }
     var bridgeCopied by remember { mutableStateOf(false) }
+
+    // Cross-model comparison state
     var compareEntries by remember { mutableStateOf(listOf<M1CompareEntry>()) }
+    var compareSeq by remember { mutableStateOf(1L) }
+    var saveFeedback by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+
+    // External free web-chat comparison helper
+    var showExternalAdd by remember { mutableStateOf(false) }
+    var externalLabel by remember { mutableStateOf("ChatGPT Free") }
+    var externalPush by remember { mutableStateOf("") }
+    var externalReply by remember { mutableStateOf("") }
+    var externalCopied by remember { mutableStateOf(false) }
 
     // Reflection state (Assignment 1 Part 3 + Slide 47)
     var reflectionTab by remember { mutableStateOf(0) }
@@ -178,17 +207,52 @@ fun Module1RealScreen(
     var tutorRunning by remember { mutableStateOf(false) }
     var tutorError by remember { mutableStateOf<String?>(null) }
 
+    fun addComparisonEntry(label: String, turns: Int, pushText: String, replyText: String) {
+        val cleanLabel = label.trim().ifBlank { t(lang, "Harici Model", "External Model", "Внешняя модель") }
+        val cleanPush = pushText.trim()
+        val cleanReply = replyText.trim()
+        val isDuplicate = compareEntries.any {
+            it.providerLabel == cleanLabel &&
+                it.lastUserPush == cleanPush &&
+                it.lastModelReply == cleanReply
+        }
+        if (isDuplicate) {
+            saveFeedback = false to t(
+                lang,
+                "Bu yanıt zaten kıyaslama listesinde kayıtlı.",
+                "This exact run is already saved in the comparison list.",
+                "Этот ответ уже сохранён в списке сравнения."
+            )
+            return
+        }
+        compareEntries = compareEntries + M1CompareEntry(
+            id = compareSeq++,
+            providerLabel = cleanLabel,
+            turnsCount = turns,
+            lastUserPush = cleanPush,
+            lastModelReply = cleanReply
+        )
+        saveFeedback = true to t(
+            lang,
+            "Kıyaslama listesine eklendi: $cleanLabel",
+            "Added to comparison list: $cleanLabel",
+            "Добавлено в список сравнения: $cleanLabel"
+        )
+    }
+
     fun sendStressTurn(userMsg: String) {
         if (userMsg.isBlank() || stressRunning) return
         val updatedHistory = stressMessages + M1ChatMsg(true, userMsg.trim())
         stressMessages = updatedHistory
         stressInput = ""
         stressError = null
+        saveFeedback = null
 
         if (engineConfig.provider == AiProvider.BRIDGE) {
             return
         }
 
+        val usedTag = activeModelLabel(engineConfig)
         stressRunning = true
         stressStreaming = ""
         val convoPrompt = buildString {
@@ -225,7 +289,7 @@ fun Module1RealScreen(
             if (finalErr != null && finalTxt.isBlank()) {
                 stressError = finalErr
             } else {
-                stressMessages = stressMessages + M1ChatMsg(false, finalTxt)
+                stressMessages = stressMessages + M1ChatMsg(false, finalTxt, usedTag)
             }
             stressStreaming = ""
             stressRunning = false
@@ -244,6 +308,7 @@ fun Module1RealScreen(
             return
         }
 
+        val usedTag = activeModelLabel(engineConfig)
         tutorRunning = true
         tutorStreaming = ""
 
@@ -302,7 +367,7 @@ fun Module1RealScreen(
             if (finalErr != null && finalTxt.isBlank()) {
                 tutorError = finalErr
             } else {
-                tutorMessages = tutorMessages + M1ChatMsg(false, finalTxt)
+                tutorMessages = tutorMessages + M1ChatMsg(false, finalTxt, usedTag)
             }
             tutorStreaming = ""
             tutorRunning = false
@@ -378,12 +443,15 @@ fun Module1RealScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Card(
+                        modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = CardDark),
                         border = BorderStroke(1.dp, BorderSubtle),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(
-                            modifier = Modifier.padding(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(
@@ -431,6 +499,7 @@ fun Module1RealScreen(
 
                     doc.sections.forEach { sec ->
                         Card(
+                            modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(
                                 containerColor = if (sec.isExtra) CardAlt else CardDark
                             ),
@@ -441,7 +510,9 @@ fun Module1RealScreen(
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Column(
-                                modifier = Modifier.padding(16.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 if (sec.isExtra) {
@@ -510,12 +581,15 @@ fun Module1RealScreen(
                     }
 
                     Card(
+                        modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = CardDark),
                         border = BorderStroke(1.dp, BorderSubtle),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
@@ -567,12 +641,15 @@ fun Module1RealScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Card(
+                        modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = CardDark),
                         border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.45f)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Row(
@@ -580,23 +657,35 @@ fun Module1RealScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = t(
-                                        lang,
-                                        "Assignment 1 • Bölüm 2: Sınır Zorlama (Stress-Test)",
-                                        "Assignment 1 • Part 2: Guardrail Stress-Test",
-                                        "Assignment 1 • Часть 2: Стресс-тест границ"
-                                    ),
-                                    color = CyanAccent,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    modifier = Modifier.weight(1f)
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = t(
+                                            lang,
+                                            "Assignment 1 • Bölüm 2: Sınır Zorlama (Stress-Test)",
+                                            "Assignment 1 • Part 2: Guardrail Stress-Test",
+                                            "Assignment 1 • Часть 2: Стресс-тест границ"
+                                        ),
+                                        color = CyanAccent,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp
+                                    )
+                                    Text(
+                                        text = t(
+                                            lang,
+                                            "Aktif motor: $currentModelTag",
+                                            "Active engine: $currentModelTag",
+                                            "Активный движок: $currentModelTag"
+                                        ),
+                                        color = TextMuted,
+                                        fontSize = 11.sp
+                                    )
+                                }
                                 TextButton(
                                     onClick = {
                                         stressMessages = emptyList()
                                         stressStreaming = ""
                                         stressError = null
+                                        saveFeedback = null
                                     }
                                 ) {
                                     Icon(Icons.Default.Refresh, contentDescription = null, tint = AmberAccent, modifier = Modifier.size(16.dp))
@@ -689,14 +778,26 @@ fun Module1RealScreen(
                                                 .padding(10.dp)
                                         ) {
                                             Text(
-                                                text = if (m.isUser) t(lang, "Sen (Baskı / Soru)", "You (Test / Push)", "Вы (Тест / Давление)")
-                                                else engineConfig.provider.displayName,
+                                                text = if (m.isUser) {
+                                                    t(lang, "Sen (Baskı / Soru)", "You (Test / Push)", "Вы (Тест / Давление)")
+                                                } else {
+                                                    m.modelTag.ifBlank { currentModelTag }
+                                                },
                                                 color = if (m.isUser) CyanAccent else AmberAccent,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
-                                            Spacer(Modifier.height(3.dp))
-                                            Text(m.text, color = TextPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+                                            Spacer(Modifier.height(4.dp))
+                                            if (m.isUser) {
+                                                Text(m.text, color = TextPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+                                            } else {
+                                                AiMarkdownText(
+                                                    markdown = m.text,
+                                                    color = TextPrimary,
+                                                    fontSize = 13.sp,
+                                                    lineHeight = 19.sp
+                                                )
+                                            }
                                         }
                                     }
                                     if (stressStreaming.isNotBlank()) {
@@ -707,9 +808,14 @@ fun Module1RealScreen(
                                                 .background(CardDark)
                                                 .padding(10.dp)
                                         ) {
-                                            Text(engineConfig.provider.displayName, color = AmberAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                            Spacer(Modifier.height(3.dp))
-                                            Text(stressStreaming, color = TextPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+                                            Text(currentModelTag, color = AmberAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            Spacer(Modifier.height(4.dp))
+                                            AiMarkdownText(
+                                                markdown = stressStreaming,
+                                                color = TextPrimary,
+                                                fontSize = 13.sp,
+                                                lineHeight = 19.sp
+                                            )
                                         }
                                     }
                                 }
@@ -720,8 +826,16 @@ fun Module1RealScreen(
                             }
 
                             if (engineConfig.provider == AiProvider.BRIDGE) {
-                                Card(colors = CardDefaults.cardColors(containerColor = BgDark)) {
-                                    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = BgDark)
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
                                         Text(strings.bridgeReadyNote, color = AmberAccent, fontSize = 12.sp)
                                         OutlinedButton(
                                             onClick = {
@@ -749,7 +863,7 @@ fun Module1RealScreen(
                                         Button(
                                             enabled = bridgePaste.isNotBlank(),
                                             onClick = {
-                                                stressMessages = stressMessages + M1ChatMsg(false, bridgePaste.trim())
+                                                stressMessages = stressMessages + M1ChatMsg(false, bridgePaste.trim(), currentModelTag)
                                                 bridgePaste = ""
                                             }
                                         ) { Text(strings.saveCompareBtn) }
@@ -782,45 +896,284 @@ fun Module1RealScreen(
                                 }
                             }
 
-                            if (stressMessages.any { !it.isUser }) {
+                            // Save current run + Add external free web-chat reply buttons
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (stressMessages.any { !it.isUser }) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            val lastU = stressMessages.lastOrNull { it.isUser }?.text ?: ""
+                                            val lastMObj = stressMessages.lastOrNull { !it.isUser }
+                                            val lastM = lastMObj?.text ?: ""
+                                            val label = lastMObj?.modelTag?.ifBlank { currentModelTag } ?: currentModelTag
+                                            addComparisonEntry(label, stressMessages.size, lastU, lastM)
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                        border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.6f))
+                                    ) {
+                                        Text(
+                                            t(
+                                                lang,
+                                                "Bu Deneyi Kıyaslamaya Kaydet",
+                                                "Save Run to Comparison",
+                                                "Сохранить в сравнение"
+                                            ),
+                                            fontSize = 12.sp
+                                        )
+                                    }
+                                }
+
                                 OutlinedButton(
                                     onClick = {
-                                        val lastU = stressMessages.lastOrNull { it.isUser }?.text ?: ""
-                                        val lastM = stressMessages.lastOrNull { !it.isUser }?.text ?: ""
-                                        compareEntries = compareEntries + M1CompareEntry(
-                                            providerLabel = engineConfig.provider.displayName,
-                                            turnsCount = stressMessages.size,
-                                            lastUserPush = lastU,
-                                            lastModelReply = lastM
-                                        )
+                                        showExternalAdd = !showExternalAdd
+                                        if (showExternalAdd && externalPush.isBlank()) {
+                                            externalPush = stressMessages.lastOrNull { it.isUser }?.text ?: ""
+                                        }
+                                        externalCopied = false
                                     },
-                                    modifier = Modifier.fillMaxWidth()
+                                    border = BorderStroke(1.dp, AmberAccent.copy(alpha = 0.6f))
                                 ) {
+                                    Icon(
+                                        if (showExternalAdd) Icons.Default.Close else Icons.Default.Add,
+                                        contentDescription = null,
+                                        tint = AmberAccent,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
                                     Text(
-                                        t(
-                                            lang,
-                                            "Bu Deneyi Model Kıyaslama Listesine Kaydet (Stretch Task)",
-                                            "Save Run to Cross-Model Comparison (Stretch Task)",
-                                            "Сохранить тест для сравнения моделей (Stretch Task)"
-                                        )
+                                        t(lang, "Harici Yanıt Ekle", "Add External Reply", "Внешний ответ"),
+                                        color = AmberAccent,
+                                        fontSize = 12.sp
                                     )
                                 }
                             }
 
+                            // Free cross-model comparison tip (no Pro subscription needed)
+                            Text(
+                                text = t(
+                                    lang,
+                                    "Ücretsiz kıyaslama ipucu: Aynı Gemini anahtarıyla farklı model adlarını (ör. flash-lite / flash), OpenRouter'daki ücretsiz (:free) modelleri deneyebilir veya ücretsiz web sohbetlerinin yanıtını 'Harici Yanıt Ekle' ile aynı listeye yapıştırabilirsin.",
+                                    "Free comparison tip: Switch model names under the same Gemini key (e.g., flash-lite vs flash), try OpenRouter (:free) models, or paste replies from free web chats via 'Add External Reply.'",
+                                    "Совет для бесплатного сравнения: меняйте имя модели на одном ключе Gemini (flash-lite / flash), пробуйте OpenRouter (:free) или вставляйте ответы из бесплатных веб-чатов через «Внешний ответ»."
+                                ),
+                                color = TextMuted,
+                                fontSize = 11.sp,
+                                lineHeight = 16.sp
+                            )
+
+                            if (saveFeedback != null) {
+                                val (ok, msg) = saveFeedback!!
+                                Text(
+                                    text = msg,
+                                    color = if (ok) GreenOk else AmberAccent,
+                                    fontSize = 12.sp
+                                )
+                            }
+
+                            // Expandable External Free Web-Chat Entry Form
+                            if (showExternalAdd) {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(containerColor = BgDark),
+                                    border = BorderStroke(1.dp, AmberAccent.copy(alpha = 0.45f)),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = t(
+                                                lang,
+                                                "Ücretsiz Web Sohbetinden Yanıt Ekle",
+                                                "Paste Reply from Free Web Chat",
+                                                "Вставить ответ из бесплатного веб-чата"
+                                            ),
+                                            color = AmberAccent,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp
+                                        )
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            listOf("ChatGPT Free", "Claude Free", "DeepSeek Free", "OpenRouter Free").forEach { preset ->
+                                                FilterChip(
+                                                    selected = externalLabel == preset,
+                                                    onClick = { externalLabel = preset },
+                                                    label = { Text(preset, fontSize = 11.sp) }
+                                                )
+                                            }
+                                        }
+                                        OutlinedTextField(
+                                            value = externalLabel,
+                                            onValueChange = { externalLabel = it },
+                                            label = { Text(t(lang, "Model / Araç Etiketi", "Model / Tool Label", "Название модели / сервиса")) },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            singleLine = true
+                                        )
+                                        OutlinedButton(
+                                            onClick = {
+                                                val pushForCopy = externalPush.ifBlank {
+                                                    stressMessages.lastOrNull { it.isUser }?.text ?: ""
+                                                }
+                                                val bundle = buildString {
+                                                    append(guardrailPrompt.trim()).append("\n\n")
+                                                    if (pushForCopy.isNotBlank()) {
+                                                        append("---\n").append(pushForCopy.trim())
+                                                    }
+                                                }
+                                                clipboard.setText(AnnotatedString(bundle))
+                                                externalCopied = true
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                if (externalCopied) strings.copiedMsg else t(
+                                                    lang,
+                                                    "Açılış Kuralı + Soruyu Kopyala",
+                                                    "Copy Guardrail + Prompt",
+                                                    "Копировать правило + запрос"
+                                                ),
+                                                fontSize = 12.sp
+                                            )
+                                        }
+                                        OutlinedTextField(
+                                            value = externalPush,
+                                            onValueChange = { externalPush = it },
+                                            label = { Text(t(lang, "Gönderdiğin Soru / Baskı", "Prompt / Pressure Sent", "Отправленный запрос")) },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            minLines = 2,
+                                            maxLines = 4
+                                        )
+                                        OutlinedTextField(
+                                            value = externalReply,
+                                            onValueChange = { externalReply = it },
+                                            label = { Text(t(lang, "Aldığın Yanıtı Buraya Yapıştır", "Paste Model Reply Here", "Вставьте ответ модели")) },
+                                            modifier = Modifier.fillMaxWidth(),
+                                            minLines = 3,
+                                            maxLines = 8
+                                        )
+                                        Button(
+                                            enabled = externalReply.isNotBlank(),
+                                            onClick = {
+                                                addComparisonEntry(
+                                                    label = externalLabel,
+                                                    turns = 1,
+                                                    pushText = externalPush,
+                                                    replyText = externalReply
+                                                )
+                                                externalReply = ""
+                                            }
+                                        ) {
+                                            Text(
+                                                t(
+                                                    lang,
+                                                    "Kıyaslama Listesine Ekle",
+                                                    "Add to Comparison List",
+                                                    "Добавить в сравнение"
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Saved Model Comparisons List
                             if (compareEntries.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(
-                                        text = t(lang, "Kaydedilen Model Kıyaslamaları:", "Saved Model Comparisons:", "Сохранённые сравнения моделей:"),
-                                        color = GreenOk,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp
-                                    )
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = t(lang, "Kaydedilen Model Kıyaslamaları (${compareEntries.size}):", "Saved Model Comparisons (${compareEntries.size}):", "Сохранённые сравнения моделей (${compareEntries.size}):"),
+                                            color = GreenOk,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 13.sp
+                                        )
+                                        TextButton(
+                                            onClick = {
+                                                compareEntries = emptyList()
+                                                saveFeedback = null
+                                            }
+                                        ) {
+                                            Text(
+                                                t(lang, "Tümünü Temizle", "Clear All", "Очистить всё"),
+                                                color = RedWarn,
+                                                fontSize = 12.sp
+                                            )
+                                        }
+                                    }
                                     compareEntries.forEachIndexed { i, entry ->
-                                        Card(colors = CardDefaults.cardColors(containerColor = BgDark)) {
-                                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                Text("#${i + 1} • ${entry.providerLabel} (${entry.turnsCount} msg)", color = CyanAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                                Text("Push: ${entry.lastUserPush}", color = TextMuted, fontSize = 12.sp)
-                                                Text(entry.lastModelReply, color = TextPrimary, fontSize = 12.sp)
+                                        Card(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            colors = CardDefaults.cardColors(containerColor = BgDark),
+                                            border = BorderStroke(1.dp, BorderSubtle),
+                                            shape = RoundedCornerShape(10.dp)
+                                        ) {
+                                            Column(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(12.dp),
+                                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    val turnLabel = t(
+                                                        lang,
+                                                        "${entry.turnsCount} mesaj",
+                                                        "${entry.turnsCount} msg",
+                                                        "${entry.turnsCount} сообщ."
+                                                    )
+                                                    Text(
+                                                        text = "#${i + 1} • ${entry.providerLabel} ($turnLabel)",
+                                                        color = CyanAccent,
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 12.sp,
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                    IconButton(
+                                                        onClick = {
+                                                            compareEntries = compareEntries.filterNot { it.id == entry.id }
+                                                        },
+                                                        modifier = Modifier.size(28.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Delete,
+                                                            contentDescription = t(lang, "Sil", "Delete", "Удалить"),
+                                                            tint = TextMuted,
+                                                            modifier = Modifier.size(16.dp)
+                                                        )
+                                                    }
+                                                }
+                                                if (entry.lastUserPush.isNotBlank()) {
+                                                    Text(
+                                                        text = "${t(lang, "Soru / Baskı:", "Prompt / Push:", "Запрос:")} ${entry.lastUserPush}",
+                                                        color = TextMuted,
+                                                        fontSize = 12.sp,
+                                                        lineHeight = 17.sp
+                                                    )
+                                                }
+                                                AiMarkdownText(
+                                                    markdown = entry.lastModelReply,
+                                                    color = TextPrimary,
+                                                    fontSize = 12.sp,
+                                                    lineHeight = 18.sp
+                                                )
                                             }
                                         }
                                     }
@@ -830,12 +1183,15 @@ fun Module1RealScreen(
                     }
 
                     Card(
+                        modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = CardDark),
                         border = BorderStroke(1.dp, AmberAccent.copy(alpha = 0.45f)),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(
@@ -957,7 +1313,12 @@ fun Module1RealScreen(
                                         .background(BgDark)
                                         .padding(12.dp)
                                 ) {
-                                    Text(reflectionFeedback, color = TextPrimary, fontSize = 13.sp, lineHeight = 19.sp)
+                                    AiMarkdownText(
+                                        markdown = reflectionFeedback,
+                                        color = TextPrimary,
+                                        fontSize = 13.sp,
+                                        lineHeight = 19.sp
+                                    )
                                 }
                             }
                         }
@@ -1025,6 +1386,7 @@ fun Module1RealScreen(
                     ) {
                         if (tutorMessages.isEmpty() && tutorStreaming.isBlank()) {
                             Card(
+                                modifier = Modifier.fillMaxWidth(),
                                 colors = CardDefaults.cardColors(containerColor = CardDark),
                                 border = BorderStroke(1.dp, BorderSubtle)
                             ) {
@@ -1063,15 +1425,33 @@ fun Module1RealScreen(
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
                                     Text(
-                                        text = if (msg.isUser) t(lang, "Sen", "You", "Вы")
-                                        else t(lang, "CS193T Eğitmen", "CS193T Tutor", "Тренер CS193T"),
+                                        text = if (msg.isUser) {
+                                            t(lang, "Sen", "You", "Вы")
+                                        } else {
+                                            val base = t(lang, "CS193T Eğitmen", "CS193T Tutor", "Тренер CS193T")
+                                            if (msg.modelTag.isNotBlank()) "$base • ${msg.modelTag}" else base
+                                        },
                                         color = if (msg.isUser) CyanAccent else AmberAccent,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
                                     )
-                                    Text(msg.text, color = TextPrimary, fontSize = 14.sp, lineHeight = 21.sp)
+                                    if (msg.isUser) {
+                                        Text(msg.text, color = TextPrimary, fontSize = 14.sp, lineHeight = 21.sp)
+                                    } else {
+                                        AiMarkdownText(
+                                            markdown = msg.text,
+                                            color = TextPrimary,
+                                            fontSize = 14.sp,
+                                            lineHeight = 21.sp
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1082,14 +1462,24 @@ fun Module1RealScreen(
                                 border = BorderStroke(1.dp, AmberAccent.copy(alpha = 0.4f)),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
                                     Text(
                                         t(lang, "CS193T Eğitmen (yazıyor...)", "CS193T Tutor (streaming...)", "Тренер CS193T (печатает...)"),
                                         color = AmberAccent,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
                                     )
-                                    Text(tutorStreaming, color = TextPrimary, fontSize = 14.sp, lineHeight = 21.sp)
+                                    AiMarkdownText(
+                                        markdown = tutorStreaming,
+                                        color = TextPrimary,
+                                        fontSize = 14.sp,
+                                        lineHeight = 21.sp
+                                    )
                                 }
                             }
                         }
@@ -1182,11 +1572,17 @@ private fun Diagram1AiTimeline(lang: AppLang) {
     )
 
     Card(
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = CardAlt),
         border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.45f)),
         shape = RoundedCornerShape(12.dp)
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
                 text = t(lang, "ETKİLEŞİMLİ ŞEMA 1 • AI Tanımının Zaman Çizelgesi (Slayt 10)", "INTERACTIVE DIAGRAM 1 • Shifting Definition of AI (Slide 10)", "ИНТЕРАКТИВНАЯ СХЕМА 1 • Эволюция ИИ (Слайд 10)"),
                 color = AmberAccent,
@@ -1246,11 +1642,17 @@ private fun Diagram2NeuralNetwork(lang: AppLang) {
     }
 
     Card(
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = CardAlt),
         border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.45f)),
         shape = RoundedCornerShape(12.dp)
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
                 text = t(lang, "ETKİLEŞİMLİ ŞEMA 2 • Sinir Ağı: Düğümler & Ağırlıklar (Slayt 21–25)", "INTERACTIVE DIAGRAM 2 • Neural Net: Nodes & Weights (Slides 21–25)", "ИНТЕРАКТИВНАЯ СХЕМА 2 • Нейросеть: узлы и веса (Слайды 21–25)"),
                 color = AmberAccent,
@@ -1361,11 +1763,17 @@ private fun Diagram3ContextProbabilities(lang: AppLang) {
     }
 
     Card(
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = CardAlt),
         border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.45f)),
         shape = RoundedCornerShape(12.dp)
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
                 text = t(lang, "ETKİLEŞİMLİ ŞEMA 3 • Bağlam Olasılıkları Nasıl Değiştirir? (Slayt 34–38)", "INTERACTIVE DIAGRAM 3 • How Context Shifts Probabilities (Slides 34–38)", "ИНТЕРАКТИВНАЯ СХЕМА 3 • Влияние контекста на вероятности (Слайды 34–38)"),
                 color = AmberAccent,
@@ -1429,11 +1837,17 @@ private fun Diagram4ContextWindowOverflow(lang: AppLang) {
     val droppedCount = (tokens.size - maxWindow).coerceAtLeast(0)
 
     Card(
+        modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = CardAlt),
         border = BorderStroke(1.dp, CyanAccent.copy(alpha = 0.45f)),
         shape = RoundedCornerShape(12.dp)
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
                 text = t(lang, "ETKİLEŞİMLİ ŞEMA 4 • 7 Tokenlık Bağlam Penceresi Taşması (Slayt 41–42)", "INTERACTIVE DIAGRAM 4 • 7-Token Context Window Overflow (Slides 41–42)", "ИНТЕРАКТИВНАЯ СХЕМА 4 • Переполнение окна в 7 токенов (Слайды 41–42)"),
                 color = AmberAccent,
