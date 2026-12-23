@@ -1,5 +1,8 @@
 # CS193T Study Companion (`AI Tezgâhı`)
 
+> **Download Android APK:** [Latest Release (`v0.2.0`)](https://github.com/kardanadm/cs193t-study-companion/releases/latest) — Works offline out of the box via **3. Tutor** (Offline Guide Mode).
+> 
+
 An independent, non-commercial, trilingual (**Turkish / English / Russian**) Android study companion built around Stanford's public **CS193T: Thinking with AI** course (taught by Dr. Cynthia Bailey).
 
 > **Disclaimer:** This is an unofficial personal learning project created to study CS193T through hands-on experimentation. It is not affiliated with or endorsed by Stanford University. No original Stanford PDFs, lecture recordings, or copyrighted slide images are redistributed in this repository—all lessons link directly to the official course pages and Stanford Online YouTube lectures.
