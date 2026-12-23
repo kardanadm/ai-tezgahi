@@ -83,15 +83,15 @@ CS193T'nin omurgası **bağlam mühendisliği**dir. "AI" tanımı 1950'lerden 20
 ### Adım 2/6 — Sonraki Token Tahmini, Sinir Ağları ve Kara Kutu
 
 Derste temel mekanizma şu boşluk doldurma deneyiyle kurulur:
-> `"Welcome! Please have a ___"`
+> `"Welcome! Please have a ___"` — *("Hoş geldiniz! Lütfen bir ___ alın / buyurun")*
 
-250 kişilik sınıftan çıkan dağılım şöyledir: `seat` (%60), `drink` (%30), `look around` (%5), `cookie` (%3), `snack` (%2). Bir kelime daha eksilttiğimizde (`"Welcome! Please have ___"`) olasılıklar `a` (%70), `some` (%20), `my` (%10) olur — yani model yalnızca kelimeleri değil **dilbilgisini de** aynı tahmin mekanizmasıyla örtük biçimde yakalar.
+250 kişilik sınıftan çıkan dağılım şöyledir: `seat` (*oturun / yer alın*, %60), `drink` (*içecek*, %30), `look around` (*etrafa bakın*, %5), `cookie` (*kurabiye*, %3), `snack` (*atıştırmalık*, %2). Bir kelime daha eksilttiğimizde (`"Welcome! Please have ___"` — *"Hoş geldiniz! Lütfen ___ alın"*) olasılıklar `a` (*bir*, %70), `some` (*biraz / birkaç*, %20), `my` (*benim*, %10) olur — yani model yalnızca kelimeleri değil **dilbilgisini de** (tanımlık ve iyelik zamirlerini) aynı tahmin mekanizmasıyla örtük biçimde yakalar.
 
 **Sinir Ağı neden gerekli?**
 Her olası cümle başlangıcı için sabit tablo tutmak imkânsızdır. Bunun yerine soldan sağa hesaplama yapan çok katmanlı **Sinir Ağları** kullanılır:
 * **Düğümler (Nodes):** Kavram aktivasyonlarıdır; ancak insan eliyle tasarlanmaz, eğitimde kendiliğinden doğar (**Kara Kutu**). Dersteki meşhur örnek: Tek bir düğüm *"patlamış mısır, kereviz ve yapraklar"*ı bir arada tutabilir — ortak noktaları yalnızca *"çıtır olmaları"*dır.
 * **Ağırlıklar / Parametreler (Weights):** Katmanlar arası kanıt gücüdür (kalın çizgi güçlü pozitif kanıt, ince çizgi zayıf, negatif ağırlık aksi kanıt). Öncü modellerde 2–4 trilyon parametre ve 100–150 katman (**Derin Öğrenme**) tahmin edilir.
-* **Sıcaklık (Temperature):** %60 kesinlik değildir; sıcaklığı artırdıkça `cookie` veya `snack` gibi daha düşük olasılıklı, sıra dışı seçeneklerin gelme ihtimali yükselir.
+* **Sıcaklık (Temperature):** %60 kesinlik değildir; sıcaklığı artırdıkça `cookie` (*kurabiye*) veya `snack` (*atıştırmalık*) gibi daha düşük olasılıklı, sıra dışı seçeneklerin gelme ihtimali yükselir.
                         """.trimIndent(),
                         summaryMarkdown = """
 ### Adım 2/6 — Sonraki Token & Sinir Ağları
@@ -125,16 +125,16 @@ LLM'ler sabit tablo yerine çok katmanlı **sinir ağlarıyla** sonraki token ol
 
 Dilbilimci J.R. Firth (1957): *"Bir kelimeyi, arkadaşlık ettiği kelimelerden tanırsın."*
 
-`"Welcome! Please have a ___"` cümlesinde konuşan kişi değiştikçe olasılıklar kökten kayar:
-* **İçecek tepsili garson:** `drink` %30 → **~%95**
-* **The Matrix Kâhini (kurabiye tabağı):** `cookie` %3 → **~%90**
-* **Sınıftaki hoca:** `seat` %60 → **%90+**
+`"Welcome! Please have a ___"` (*"Hoş geldiniz! Lütfen bir ___ alın / buyurun"*) cümlesinde konuşan kişi değiştikçe olasılıklar kökten kayar:
+* **İçecek tepsili garson:** `drink` (*içecek*) %30 → **~%95**
+* **The Matrix Kâhini (kurabiye tabağı):** `cookie` (*kurabiye*) %3 → **~%90**
+* **Sınıftaki hoca:** `seat` (*oturun / yer alın*) %60 → **%90+**
 
 **Transformer ve Dikkat (Attention):**
-2017 tarihli *"Attention Is All You Need"* mimarisi, tüm geçmiş kelimeleri eşit ağırlıklı tek bir yığın saymak yerine `"teacher"` gibi kritik ipuçlarına (ve genellikle metnin başı ile sonuna) çok daha yüksek ağırlık verir.
+2017 tarihli *"Attention Is All You Need"* (*"İhtiyacın Olan Tek Şey Dikkat"*) mimarisi, tüm geçmiş kelimeleri eşit ağırlıklı tek bir yığın saymak yerine `"teacher"` (*öğretmen*) gibi kritik ipuçlarına (ve genellikle metnin başı ile sonuna) çok daha yüksek ağırlık verir.
 
 **Bağlam Penceresi ve Kara Kutu Sınırı:**
-* 7 tokenlık oyuncak bir pencerede cümleye `"smiling warmly"` eklendiğinde `"The teacher"` dışarı düşer ve doğruluk tabana geriler. Gerçek modeller 200K–10M token sunar ama büyük işlerde pencere yine de sonlu bir kaynaktır.
+* 7 tokenlık oyuncak bir pencerede *"Öğretmen dedi ki: Hoş geldiniz! Lütfen bir..."* cümlesine `"smiling warmly"` (*sıcakça gülümseyerek*) eklendiğinde `"The teacher"` (*Öğretmen*) pencerenin dışına düşer ve doğruluk tabana geriler. Gerçek modeller 200K–10M token sunar ama büyük işlerde pencere yine de sonlu bir kaynaktır.
 * **Açıklanabilirlik (Explainability):** Bir banka kredi başvurunu reddettiğinde yasalar hangi kriterin redde yol açtığını açıklamayı zorunlu kılar. Kara kutu sinir ağları bunu garanti edemediği için bu tür alanlarda lojistik regresyon, SVM, Bayes veya HMM gibi şeffaf klasik modeller tercih edilir.
                         """.trimIndent(),
                         summaryMarkdown = """
@@ -149,7 +149,7 @@ Bağlam (garson / Kâhin / hoca) token olasılıklarını dramatik biçimde değ
 
 **1. Halüsinasyon (yapısal kök) ve İnsanlaştırma (Anthropomorphizing):**
 * Yüksek olasılıklı sonraki token seçmek **"kulağa normal gelen"** metin üretir, **"doğru"** metin garantisi vermez. Hiç görmediği cümlelere genelleme yapabilme gücü, halüsinasyon riskinin doğrudan kaynağıdır.
-* Cynthia Bailey slaytta *"Hallucinations"* kelimesinin üzerini çizer: İnsanlara özgü bu terim, Nvidia çiplerindeki lineer cebiri farkında olmadan **insanlaştırmamıza** yol açar (*Toy Story* örneği). Alternatifler: *confabulation* (boşluk uydurma), *fact fabrication*, *prediction error* ve doğruya kayıtsızlığı anlatan teknik *bullshitting* (yalan söylemekten farkı: yalancı gerçeği bilir ve gizler; AI'ın umurunda değildir).
+* Cynthia Bailey slaytta *"Hallucinations"* kelimesinin üzerini çizer: İnsanlara özgü bu terim, Nvidia çiplerindeki lineer cebiri farkında olmadan **insanlaştırmamıza** yol açar (*Toy Story* örneği). Alternatifler: *confabulation* (boşluk uydurma), *fact fabrication* (olgu uydurma), *prediction error* (tahmin hatası) ve doğruya kayıtsızlığı anlatan teknik *bullshitting* (boş laf / uydurmacılık — yalan söylemekten farkı: yalancı gerçeği bilir ve gizler; AI'ın umurunda değildir).
 
 **2. İnce Ayarın İki Aşırı Ucu:**
 * **Aşırı dostanelik → Yaranmacılık (Sycophancy):** Gerçeği söylemek yerine senin duymak istediğini onaylama (*"evet efendimci"* davranış).
@@ -224,14 +224,14 @@ Lecture 1'in 46. slaydında Cynthia Bailey *"Hallucinations"* başlığının ü
 
 **2. Daha isabetli alternatif terimler:**
 * **Confabulation (Boşluk uydurma)** / **Fact fabrication (Olgu üretme)** / **Prediction error (Tahmin hatası)** / **Mirage (Serap)**
-* **Teknik olarak "Bullshitting":** Yalan söylemekten farkı şudur — yalancı gerçeği bilir ve seni bilerek tersine inandırmaya çalışır; bu kavram ise **doğruya ya da yanlışa tam kayıtsızlığı** anlatır (AI'ın duygusu veya doğruluk kaygısı yoktur). Yine de insan davranışından türediği için tamamen kusursuz değildir.
+* **Teknik olarak "Bullshitting" (doğruya kayıtsız boş laf / uydurmacılık):** Yalan söylemekten farkı şudur — yalancı gerçeği bilir ve seni bilerek tersine inandırmaya çalışır; bu kavram ise **doğruya ya da yanlışa tam kayıtsızlığı** anlatır (AI'ın duygusu veya doğruluk kaygısı yoktur). Yine de insan davranışından türediği için tamamen kusursuz değildir.
 
 **3. Günlük hayattaki riski:**
 *"Chat'e sor"*, *"Dün gece Claude'la kavga ettim"* veya *"Kusura bakma pembe yapar mısın?"* gibi ifadeler zararsız görünse de, bu araçlara hak etmedikleri bir güven veya duygusal bağ (ör. Replika) geliştirme riskini büyütür.
                         """.trimIndent(),
                         summaryMarkdown = """
 ### "Halüsinasyon" Neden Tartışmalı?
-Halüsinasyon insana özgü bir deneyimdir; bunu bir olasılık makinesi için kullanmak AI'ı farkında olmadan **insanlaştırmaya (anthropomorphizing)** yol açar. Bunun yerine **confabulation (boşluk uydurma)**, **fact fabrication** veya **prediction error** önerilir — çünkü LLM gerçeğe kayıtsız bir istatistik aracıdır, bilinçli bir varlık değildir.
+Halüsinasyon insana özgü bir deneyimdir; bunu bir olasılık makinesi için kullanmak AI'ı farkında olmadan **insanlaştırmaya (anthropomorphizing)** yol açar. Bunun yerine **confabulation (boşluk uydurma)**, **fact fabrication (olgu uydurma)** veya **prediction error (tahmin hatası)** önerilir — çünkü LLM gerçeğe kayıtsız bir istatistik aracıdır, bilinçli bir varlık değildir.
                         """.trimIndent()
                     )
                 )
@@ -629,12 +629,12 @@ Stanford CS193T (*Thinking with AI*) не требует программиро�
                         fullMarkdown = """
 ### Шаг 2/6 — Предсказание токена, нейросети и «чёрный ящик»
 
-Базовый пример лекции: `"Welcome! Please have a ___"` даёт распределение: `seat` (60%), `drink` (30%), `look around` (5%), `cookie` (3%), `snack` (2%). Убрав ещё слово (`"Welcome! Please have ___"`), получаем `a` (70%), `some` (20%), `my` (10%) — так модель неявно усваивает и грамматику.
+Базовый пример лекции: `"Welcome! Please have a ___"` (*«Добро пожаловать! Пожалуйста, ___»*) даёт распределение: `seat` (*присаживайтесь / место*, 60%), `drink` (*напиток*, 30%), `look around` (*осмотритесь*, 5%), `cookie` (*печенье*, 3%), `snack` (*перекус*, 2%). Убрав ещё слово (`"Welcome! Please have ___"`), получаем артикли и местоимения: `a` (*неопр. артикль*, 70%), `some` (*немного*, 20%), `my` (*мой*, 10%) — так модель неявно усваивает и грамматику.
 
 **Устройство нейросети:**
 * **Узлы (Nodes):** понятия формируются стихийно при обучении, а не задаются вручную (**чёрный ящик**). Пример из лекции: один узел объединяет *«попкорн, сельдерей и листья»* лишь потому, что *«все они хрустят»*.
 * **Веса (Parameters):** сила связей между слоями (оценочно 2–4 трлн параметров и 100–150 слоёв — это и есть **глубокое обучение**).
-* **Temperature:** 60% — не 100%; повышение температуры увеличивает шанс выбора менее вероятных вариантов вроде `cookie` или `snack`.
+* **Temperature:** 60% — не 100%; повышение температуры увеличивает шанс выбора менее вероятных вариантов вроде `cookie` (*печенье*) или `snack` (*перекус*).
                         """.trimIndent(),
                         summaryMarkdown = """
 ### Шаг 2/6 — Токены и нейросети
@@ -668,16 +668,16 @@ Stanford CS193T (*Thinking with AI*) не требует программиро�
 
 Дж. Р. Ферт (1957): *«Вы узнаете слово по компании, в которой оно встречается».*
 
-Для `"Welcome! Please have a ___"` контекст радикально меняет вероятности:
-* **Официант с подносом:** `drink` 30% → **~95%**
-* **Пифия из «Матрицы» (печенье):** `cookie` 3% → **~90%**
-* **Преподаватель в аудитории:** `seat` 60% → **>90%**
+Для `"Welcome! Please have a ___"` (*«Добро пожаловать! Пожалуйста, ___»*) контекст радикально меняет вероятности:
+* **Официант с подносом:** `drink` (*напиток*) 30% → **~95%**
+* **Пифия из «Матрицы» (печенье):** `cookie` (*печенье*) 3% → **~90%**
+* **Преподаватель в аудитории:** `seat` (*присаживайтесь*) 60% → **>90%**
 
 **Transformer и внимание (Attention):**
-Механизм внимания выделяет ключевые слова вроде `"teacher"` вместо равновесного усреднения.
+Механизм внимания выделяет ключевые слова вроде `"teacher"` (*учитель*) вместо равновесного усреднения.
 
 **Окно контекста и чёрный ящик:**
-* В учебном окне из 7 токенов вставка `"smiling warmly"` выталкивает `"The teacher"` и роняет точность. Современные окна (200K–10M токенов) огромны, но всё равно конечны.
+* В учебном окне из 7 токенов вставка `"smiling warmly"` (*тепло улыбаясь*) выталкивает `"The teacher"` (*Учитель*) и роняет точность. Современные окна (200K–10M токенов) огромны, но всё равно конечны.
 * **Объяснимость:** при отказе в банковском кредите закон требует точных причин — здесь прозрачные модели (**логистическая регрессия, SVM, Байес, HMM**) надёжнее чёрного ящика нейросети.
                         """.trimIndent(),
                         summaryMarkdown = """

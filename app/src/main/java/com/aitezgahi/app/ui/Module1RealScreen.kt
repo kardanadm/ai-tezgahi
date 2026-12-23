@@ -388,12 +388,13 @@ fun Module1RealScreen(
             - Failure modes: structural root of hallucinations (generalization), why 'hallucination' is contested (anthropomorphizing—Toy Story, Nvidia linear algebra, confabulation/fact fabrication/BSing vs lying, everyday examples like 'ask Chat', Claude/Anthropic, Replika), fine-tuning excesses (sycophancy and obvious LinkedIn 'AI style').
             - Assignment 1: guardrail stress-testing under user pressure, Honor Code gray areas, and skill-dulling 'smoke detector'.
             If you mention something outside Lecture 1 (like BPE Turkish token multipliers or inference engine architecture), explicitly label it as an Extra Note.
+            IMPORTANT LANGUAGE RULE: Whenever you cite an English lecture example sentence, token, or technical term (such as "Welcome! Please have a ___", seat, drink, look around, cookie, snack, a/some/my, teacher, smiling warmly), ALWAYS give its clear translation in $targetLangName right next to it so a reader who does not know English understands 100%.
             Cover the requested concept deeply with mechanism + concrete example from the lecture + common pitfall, then end with one sharp check-in question.
             """.trimIndent()
         } else {
             """
             You are a Stanford CS193T Lecture 1 tutor responding in $targetLangName.
-            MODE: QUICK SUMMARY (Hızlı Özet). Keep replies crisp and scannable: 3-5 clear sentences plus 1 concrete example grounded strictly in CS193T Lecture 1. End with a short check-in prompt.
+            MODE: QUICK SUMMARY (Hızlı Özet). Keep replies crisp and scannable: 3-5 clear sentences plus 1 concrete example grounded strictly in CS193T Lecture 1. Always translate any English example words/sentences into $targetLangName right next to them. End with a short check-in prompt.
             """.trimIndent()
         }
 
@@ -1828,6 +1829,15 @@ private fun Diagram3ContextProbabilities(lang: AppLang) {
         t(lang, "Sınıftaki Hoca", "Teacher in Class", "Преподаватель в классе")
     )
 
+    fun tokLabel(tok: String): String = when (tok) {
+        "seat" -> t(lang, "\"seat\" (oturun / yer alın)", "\"seat\"", "«seat» (присаживайтесь)")
+        "drink" -> t(lang, "\"drink\" (içecek)", "\"drink\"", "«drink» (напиток)")
+        "look around" -> t(lang, "\"look around\" (etrafa bakın)", "\"look around\"", "«look around» (осмотритесь)")
+        "cookie" -> t(lang, "\"cookie\" (kurabiye)", "\"cookie\"", "«cookie» (печенье)")
+        "snack" -> t(lang, "\"snack\" (atıştırmalık)", "\"snack\"", "«snack» (перекус)")
+        else -> "\"$tok\""
+    }
+
     val probs = when (sceneIdx) {
         0 -> listOf("seat" to 0.60f, "drink" to 0.30f, "look around" to 0.05f, "cookie" to 0.03f, "snack" to 0.02f)
         1 -> listOf("drink" to 0.95f, "seat" to 0.02f, "snack" to 0.02f, "cookie" to 0.01f)
@@ -1854,10 +1864,16 @@ private fun Diagram3ContextProbabilities(lang: AppLang) {
                 fontSize = 12.sp
             )
             Text(
-                text = "\"Welcome! Please have a ___\"",
+                text = t(
+                    lang,
+                    "\"Welcome! Please have a ___\"  →  \"Hoş geldiniz! Lütfen bir ___ alın / buyurun\"",
+                    "\"Welcome! Please have a ___\"",
+                    "«Welcome! Please have a ___»  →  «Добро пожаловать! Пожалуйста, ___»"
+                ),
                 color = CyanAccent,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp
+                fontSize = 14.sp,
+                lineHeight = 20.sp
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 sceneLabels.forEachIndexed { idx, lbl ->
@@ -1872,7 +1888,7 @@ private fun Diagram3ContextProbabilities(lang: AppLang) {
             probs.forEach { (tok, p) ->
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("\"$tok\"", color = TextPrimary, fontSize = 13.sp, fontWeight = if (p > 0.5f) FontWeight.Bold else FontWeight.Normal)
+                        Text(tokLabel(tok), color = TextPrimary, fontSize = 13.sp, fontWeight = if (p > 0.5f) FontWeight.Bold else FontWeight.Normal)
                         Text("${(p * 100).toInt()}%", color = if (p > 0.5f) GreenOk else TextMuted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                     Box(
@@ -1902,9 +1918,27 @@ private fun Diagram4ContextWindowOverflow(lang: AppLang) {
     var addSmilingWarmly by Module1SessionState.diagramOverflowAdded
 
     val tokens = if (!addSmilingWarmly) {
-        listOf("The", "teacher", "said,", "Welcome!", "Please", "have", "a")
+        listOf(
+            "The" to t(lang, "The", "The", "The"),
+            "teacher" to t(lang, "teacher (öğretmen)", "teacher", "teacher (учитель)"),
+            "said," to t(lang, "said (dedi)", "said,", "said (сказал)"),
+            "Welcome!" to t(lang, "Welcome! (Hoş geldiniz!)", "Welcome!", "Welcome! (Добро пож.)"),
+            "Please" to t(lang, "Please (Lütfen)", "Please", "Please (Пожалуйста)"),
+            "have" to t(lang, "have (alın)", "have", "have"),
+            "a" to t(lang, "a (bir)", "a", "a")
+        )
     } else {
-        listOf("The", "teacher,", "smiling", "warmly,", "said,", "Welcome!", "Please", "have", "a")
+        listOf(
+            "The" to t(lang, "The", "The", "The"),
+            "teacher," to t(lang, "teacher (öğretmen),", "teacher,", "teacher (учитель),"),
+            "smiling" to t(lang, "smiling (gülümseyerek)", "smiling", "smiling (улыбаясь)"),
+            "warmly," to t(lang, "warmly (sıcakça),", "warmly,", "warmly (тепло),"),
+            "said," to t(lang, "said (dedi)", "said,", "said (сказал)"),
+            "Welcome!" to t(lang, "Welcome! (Hoş geldiniz!)", "Welcome!", "Welcome! (Добро пож.)"),
+            "Please" to t(lang, "Please (Lütfen)", "Please", "Please (Пожалуйста)"),
+            "have" to t(lang, "have (alın)", "have", "have"),
+            "a" to t(lang, "a (bir)", "a", "a")
+        )
     }
     val maxWindow = 7
     val droppedCount = (tokens.size - maxWindow).coerceAtLeast(0)
@@ -1936,14 +1970,35 @@ private fun Diagram4ContextWindowOverflow(lang: AppLang) {
                 FilterChip(
                     selected = addSmilingWarmly,
                     onClick = { addSmilingWarmly = true },
-                    label = { Text(t(lang, "\"smiling warmly\" Ekle (9 token)", "Add \"smiling warmly\" (9 tokens)", "Добавить «smiling warmly» (9)"), fontSize = 12.sp) }
+                    label = { Text(t(lang, "\"smiling warmly\" (sıcakça gülümseyerek) Ekle (9 token)", "Add \"smiling warmly\" (9 tokens)", "Добавить «smiling warmly» (тепло улыбаясь) (9)"), fontSize = 12.sp) }
                 )
             }
 
+            Text(
+                text = if (!addSmilingWarmly) {
+                    t(
+                        lang,
+                        "Anlamı: \"Öğretmen dedi ki: Hoş geldiniz! Lütfen bir ___ alın\"",
+                        "Sentence: \"The teacher said, Welcome! Please have a ___\"",
+                        "Смысл: «Учитель сказал: Добро пожаловать! Пожалуйста, ___»"
+                    )
+                } else {
+                    t(
+                        lang,
+                        "Anlamı: \"Öğretmen, sıcakça gülümseyerek, dedi ki: Hoş geldiniz! Lütfen bir ___ alın\"",
+                        "Sentence: \"The teacher, smiling warmly, said, Welcome! Please have a ___\"",
+                        "Смысл: «Учитель, тепло улыбаясь, сказал: Добро пожаловать! Пожалуйста, ___»"
+                    )
+                },
+                color = CyanAccent,
+                fontSize = 12.sp,
+                lineHeight = 18.sp
+            )
+
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                tokens.forEachIndexed { idx, tok ->
+                tokens.forEachIndexed { idx, (rawTok, displayTok) ->
                     val isDropped = idx < droppedCount
-                    val isKeyContext = tok.startsWith("teacher")
+                    val isKeyContext = rawTok.startsWith("teacher")
                     val bg = when {
                         isDropped -> RedWarn.copy(alpha = 0.25f)
                         isKeyContext -> GreenOk.copy(alpha = 0.30f)
@@ -1960,7 +2015,7 @@ private fun Diagram4ContextWindowOverflow(lang: AppLang) {
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
-                            text = if (isDropped) "✕ $tok" else tok,
+                            text = if (isDropped) "✕ $displayTok" else displayTok,
                             color = if (isDropped) RedWarn else TextPrimary,
                             fontSize = 12.sp,
                             fontWeight = if (isKeyContext) FontWeight.Bold else FontWeight.Normal,
@@ -1974,16 +2029,16 @@ private fun Diagram4ContextWindowOverflow(lang: AppLang) {
                 text = if (!addSmilingWarmly) {
                     t(
                         lang,
-                        "\"teacher\" (öğretmen) kelimesi 7 tokenlık pencerenin İÇİNDE → model bağlamı görür ve \"seat\" olasılığı ~%90+ olur.",
+                        "\"teacher\" (öğretmen) kelimesi 7 tokenlık pencerenin İÇİNDE → model bağlamı görür ve \"seat\" (oturun / yer alın) olasılığı ~%90+ olur.",
                         "\"teacher\" fits INSIDE the 7-token window → attention sees the crucial cue and \"seat\" stays at ~90%+.",
-                        "Слово «teacher» ПОМЕЩАЕТСЯ в окно из 7 токенов → вероятность «seat» остаётся выше 90%."
+                        "Слово «teacher» (учитель) ПОМЕЩАЕТСЯ в окно из 7 токенов → вероятность «seat» (присаживайтесь) остаётся выше 90%."
                     )
                 } else {
                     t(
                         lang,
-                        "Eyvah! \"smiling warmly\" eklenince \"The teacher,\" pencerenin DIŞINA düştü → model artık konuşanın öğretmen olduğunu göremez, \"seat\" olasılığı taban değerine (~%60) geriler.",
+                        "Eyvah! \"smiling warmly\" (sıcakça gülümseyerek) eklenince \"The teacher,\" (Öğretmen) pencerenin DIŞINA düştü → model artık konuşanın öğretmen olduğunu göremez, \"seat\" (oturun) olasılığı taban değerine (~%60) geriler.",
                         "Uh-oh! Adding \"smiling warmly\" pushed \"The teacher,\" OUTSIDE the 7-token window → accuracy drops back to the ~60% baseline.",
-                        "Ой! Добавление «smiling warmly» вытолкнуло «The teacher,» ЗА пределы окна → точность падает до базовых ~60%."
+                        "Ой! Добавление «smiling warmly» (тепло улыбаясь) вытолкнуло «The teacher,» (Учитель) ЗА пределы окна → вероятность «seat» (присаживайтесь) падает до ~60%."
                     )
                 },
                 color = if (addSmilingWarmly) RedWarn else GreenOk,
