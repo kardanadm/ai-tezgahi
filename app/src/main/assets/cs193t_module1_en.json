@@ -1,0 +1,113 @@
+{
+  "id": 1,
+  "title": "Lecture 1: Introduction to AI",
+  "subtitle": "Stanford CS193T (Thinking with AI) • Lecture 1 (52 Slides + 72-min Video) & Assignment 1",
+  "meta_badge": "Source-Grounded • 6 Sections + 4 Interactive Diagrams + Stress-Test & Reflection",
+  "sections": [
+    {
+      "id": "sec1",
+      "diagram_after": "timeline",
+      "is_extra": false,
+      "heading": "1. Course Framing: Context Engineering & What Is AI?",
+      "summary": "CS193T requires no technical background and builds the entire quarter around 'context engineering.' Because 'AI' is a moving target, this course defines AI as LLMs and multimodal generative AI—distinct from classifiers.",
+      "paragraphs": [
+        "Cynthia Bailey opens CS193T with an inclusive mandate: no prior coding or technical knowledge is required, and both AI enthusiasts and AI critics are welcome. The unifying theme across the quarter is Context Engineering—deliberately managing the context fed into AI while safeguarding your own critical judgment.",
+        "If 'AI' feels vaguely defined in the news, that is because the term is inherently a moving target. Opening with Arthur C. Clarke (1968)—'Any sufficiently advanced technology is indistinguishable from magic'—Bailey notes that in practice AI has meant 'a computer doing something that amazes me.'",
+        "In the 1950s–60s, arithmetic and basic algebra amazed people because math felt hard. In the 1970s–80s, playing Connect Four counted as AI. From the 1990s through the 2010s, search, document classification, and beating humans at chess or Go defined the frontier. In the 2020s, conversational chat and generating realistic text and video took over the label.",
+        "In CS193T, 'AI' refers specifically to Large Language Models (LLMs—statistical fingerprints of relationships between words across massive text, such as early GPT-3.5 ChatGPT) and Multimodal Generative AI (statistical fingerprints across text, images, audio, and video from May 2024 onward).",
+        "A crucial distinction: not all AI is generative (genAI). Generative AI creates new text, images, or video. By contrast, Classifiers sort existing items into categories—such as filtering comments into hate speech vs. non-hate speech, or sorting plant photos by species—without generating new ones."
+      ],
+      "callout": "Core distinction: Generative AI (genAI) creates new content; Classifiers categorize existing inputs."
+    },
+    {
+      "id": "sec2",
+      "diagram_after": "neural_net",
+      "is_extra": false,
+      "heading": "2. Under the Hood: Next-Token Prediction, Neural Networks, Nodes & Weights",
+      "summary": "LLMs predict the next token statistically. Because storing exact lookup tables for every sentence start is impossible, LLMs use deep neural networks of emergent concept nodes and weighted connections (parameters). Temperature controls how often lower-probability tokens appear.",
+      "paragraphs": [
+        "The lecture builds intuition with a live fill-in-the-blank exercise: 'Welcome! Please have a ___.' Class responses form a probability table: 'seat' (60%), 'drink' (30%), 'look around' (5%), 'cookie' (3%), and 'snack' (2%).",
+        "A 'token' usually means roughly one word, though Bailey notes nuances: sometimes it is a root, prefix, or suffix of a compound/modified word, and sometimes a two-word concept (a bigram) acts as a single token.",
+        "Shaving one word off—'Welcome! Please have ___'—yields 'a' (70%), 'some' (20%), 'my' (10%). Crucially, this implicitly captures English grammar (articles and possessive pronouns) using the exact same next-word prediction toolkit used for nouns and verbs.",
+        "Storing an exact lookup table for every possible sentence prefix is infeasible. Instead, an LLM uses an adaptable Neural Network that computes left-to-right across layers to produce a next-token probability distribution.",
+        "Inside the network, each Node (circle) represents a concept, and its shading/activation reflects how strongly that concept relates to the input (e.g., 'generosity/sharing' high, 'music' low, 'automotive repair' very low).",
+        "Key Warning (Black Box): Engineers do not design or assign concepts to nodes; they emerge undirected during training and often defy human intuition. Even with brain-scan-like interpretability tools, a single node might group 'popcorn, celery, and leaves'—linked only because 'they are all crunchy,' not how humans categorize the world.",
+        "The lines connecting nodes are Weights (or Parameters). Thick lines mean strong positive evidence from the prior layer; thin lines mean weak evidence; negative weights mean evidence against. Each node computes a weighted combination of prior activations. Frontier models like GPT-5.6 are rumored to span 2–4 trillion parameters across 100–150 layers—which is what 'Deep Learning' means: many layers standing on the shoulders of earlier layers to synthesize richer concepts.",
+        "Because a well-trained model predicts 'seat' ~60% of the time—not 100%—it naturally varies across runs. Raising the Temperature setting increases the likelihood of selecting lower-probability, more novel tokens such as 'cookie' or 'snack.'"
+      ],
+      "callout": "Black-box warning: Node concepts emerge from training, not human design—producing strange groupings like 'popcorn, celery, and leaves' (all crunchy)."
+    },
+    {
+      "id": "sec3",
+      "diagram_after": null,
+      "is_extra": false,
+      "heading": "3. Two Distinct Stages: Training (Pre-Training + Fine-Tuning) vs. Inference",
+      "summary": "Pre-training builds weights across massive datasets; fine-tuning (RLHF) shapes helpful, safe habits. Once training ends, commercial model weights are frozen—apparent 'learning' during a chat comes from the context window, not weight updates.",
+      "paragraphs": [
+        "Training starts with random weights. Real sentences are chopped into prefixes and true next words; weights that help predict the true next word are thickened (rewarded), while unhelpful weights are thinned. Repeated trillions of times, this creates a network that matches statistical patterns while generalizing to unseen inputs and novel outputs.",
+        "Stage 1a — Pre-training: Companies ingest massive internet text, books, and multimodal data. While chopping and updating weights is fully automated, Bailey stresses it deeply involves humans because humans wrote all that text. Pre-training requires data centers with 10,000s–100,000s of GPUs running 24/7 for 2–4 months—illustrated by the 1986 film Short Circuit where a robot scans physical books at high speed.",
+        "Stage 1b — Fine-tuning (RLHF): Because the raw internet contains poor grammar, rambling, and offensive material, companies curate high-quality examples and have human raters score sample replies, thickening desirable weights and thinning undesirable ones (Reinforcement Learning with Human Feedback). When a chatbot asks you to pick between two answers, your vote feeds future fine-tuning.",
+        "Stage 2 — Inference: Once training is finished, commercial model weights are etched in stone and shared by billions of users. During inference, your prompt plus the text generated so far are fed repeatedly into the network to predict token after token until the reply finishes.",
+        "Student Q&A highlight: If weights are locked after training, why does a long chat feel like it adapts to you? Because the model is reading your growing context window as input at every turn—not updating its frozen weights."
+      ],
+      "callout": "Key fact: Chatbots do not rewrite their weights while chatting with you. Billions of users share the same fixed weights; adaptation happens inside your context window."
+    },
+    {
+      "id": "sec4",
+      "diagram_after": "context_probs",
+      "is_extra": false,
+      "heading": "4. Context, Transformers (Attention), Context Windows & Explainability",
+      "summary": "Meaning depends on surrounding context. Transformers add attention weights so key context words dominate over filler. Context windows are large (200K–10M tokens) yet finite, and black-box neural nets remain unsuitable where legal explainability is mandatory.",
+      "paragraphs": [
+        "Linguist J.R. Firth (1957) wrote: 'You shall know a word by the company it keeps.' Meaning arises from surrounding context rather than static dictionary entries.",
+        "Returning to 'Welcome! Please have a ___,' imagine three speakers: a server carrying a tray of drinks (jumping 'drink' from 30% to ~95%), the Oracle in The Matrix (1999) holding cookies (jumping 'cookie' from 2–3% to ~90%, alongside the film's debate on intuition vs. statistical prediction), and Cynthia Bailey standing at the front of the lecture hall without snacks (pushing 'seat' past 90%).",
+        "The Transformer architecture ('Attention Is All You Need') revolutionized LLMs by refusing to treat all prior words as an equally weighted blob. Attention assigns heavier weights to pivotal cues like 'teacher' and positional anchors (beginnings and endings often weigh more than the middle), implemented as additional weights inside the neural network.",
+        "The Context Window is the maximum span of past tokens an LLM can inspect at once. Frontier providers offer 200K–10M tokens (roughly a dozen novels), so rephrasing a single sentence will never break real systems—but large projects do run into limits, making context a finite resource to manage strategically.",
+        "Other AI models & Explainability: Neural nets are not the only AI. Logistic regression, Support Vector Machines (SVM), Bayesian models, and Hidden Markov Models (HMM) offer far higher explainability. Because LLMs are black boxes, they fail in regulated tasks like bank loan denials where laws require explaining exactly which borrower attributes drove the rejection."
+      ],
+      "callout": "Explainability boundary: Regulated decisions such as bank loan denials often legally require interpretable models rather than black-box neural networks."
+    },
+    {
+      "id": "sec5",
+      "diagram_after": "context_window",
+      "is_extra": false,
+      "heading": "5. When AI Fails: Hallucination, Anthropomorphizing, Sycophancy & 'AI Style'",
+      "summary": "Generalization makes hallucination an inherent risk. The word 'hallucination' itself risks anthropomorphizing statistical tools. Meanwhile, over-tuned fine-tuning creates two subtle failure modes: sycophancy and obvious 'AI style.'",
+      "paragraphs": [
+        "Repeatedly picking probable next tokens produces normal-sounding text, not necessarily true text. Because the network must generalize to unseen inputs rather than look up exact sentences, hallucination is inseparable from what makes LLMs powerful.",
+        "Bailey crosses out the word 'Hallucinations' on slide 46 to highlight a serious debate: language shapes how society uses and regulates AI. Human terms like 'hallucination' anthropomorphize AI (like Pixar's Toy Story giving toys feelings), obscuring that an LLM is linear algebra running on Nvidia chips.",
+        "Alternative terms include confabulation, fact fabrication, mirage, prediction error, and technically 'bullshitting'—defined as indifference to truth or falsity (unlike lying, which cares about truth and actively deceives), though Bailey notes even that term stems from human behavior.",
+        "Classroom examples of everyday anthropomorphizing included saying 'ask Chat' to settle an argument, 'I was arguing with Claude last night' (noting Anthropic's human naming choice and the shared 'anthrop-' root), apologizing to AI, getting mad when it invents jargon, and extreme cases like romantic AI apps (Replika).",
+        "Fine-tuning also introduces two subtle failure modes when pushed too far:\n• Friendly & helpful → Sycophancy ('yes-man' / 'teacher's pet'): telling you what you want to hear instead of the truth.\n• Clear organization → Obvious 'AI style': instantly recognizable LinkedIn posts packed with bold lead-ins, uniform bullet lists, and emoji bullets.",
+        "With just 45 minutes of mental-model fundamentals, you can trace these failures directly to internals: hallucinations from flexible generalization, and sycophancy/AI style from over-weighted fine-tuning habits."
+      ],
+      "callout": "Two fine-tuning excesses: Helpfulness pushed too far becomes Sycophancy; clean formatting pushed too far becomes obvious 'AI style.'"
+    },
+    {
+      "id": "sec6",
+      "diagram_after": null,
+      "is_extra": true,
+      "heading": "6. Extra Notes (Practical & Architectural Addenda Outside Official Lecture 1)",
+      "summary": "Separated for source honesty: (1) Weights vs. inference engine vs. surrounding system architecture, and (2) subword (BPE) token multipliers for non-English languages.",
+      "paragraphs": [
+        "Note 1 — System Architecture Distinction: Model weights on disk are inert data. The Inference Engine executes the procedural loop over those weights, while the Surrounding System (app, prompts, tools, guardrails, post-processing) shapes what reaches the user. Real-world improvements stem from all three layers together.",
+        "Note 2 — Multilingual Token Multipliers: Lecture 1 introduces tokens simply as '~one word.' In production BPE tokenizers trained heavily on English, agglutinative languages like Turkish can consume 2–3× more tokens for the same meaning, filling context windows and increasing API cost faster."
+      ],
+      "callout": "Source transparency: These two addenda are not in CS193T Lecture 1 slides; they are explicitly separated as practical engineering notes."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Lecture 1 Video Recording — Cynthia Bailey (72 min)",
+      "url": "https://www.youtube.com/watch?v=I7zvCSGMkoc"
+    },
+    {
+      "label": "CS193T Lecture 1 Page & Slides (Stanford)",
+      "url": "https://web.stanford.edu/class/archive/cs/cs193t/cs193t.1272/lectures/01-welcome/"
+    },
+    {
+      "label": "Assignment 1: AI Foundations (Stanford)",
+      "url": "https://web.stanford.edu/class/cs193t/assignments/"
+    }
+  ]
+}
