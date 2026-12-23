@@ -1,0 +1,109 @@
+{
+  "id": 2,
+  "title": "Lecture 2: Core Prompting, Trust & Context",
+  "subtitle": "Stanford CS193T (Thinking with AI) • Lecture 2 (40 Slides + 76m Recording) & Assignment 2",
+  "meta_badge": "Source-Grounded • 6 Sections + 4 Interactive Diagrams + Models & Interview Me Lab",
+  "sections": [
+    {
+      "id": "m2_sec1",
+      "diagram_after": null,
+      "is_extra": false,
+      "heading": "1. What Is Good Prompting? Voice, System Prompts & Grounding",
+      "summary": "Don't twist your natural voice into robotic 'prompt-speak'—tech should adapt to humans. Be direct and specific, use role assignment to spotlight existing training expertise, and supply concrete writing samples or documents (grounding) to preserve your own voice and lower hallucination risk.",
+      "paragraphs": [
+        "Cynthia Bailey opens Lecture 2 with Lewis Carroll's Alice in Wonderland (1865): when Alice asks the Cheshire Cat which way to go without caring where she ends up, the Cat replies she'll surely get somewhere if she walks long enough. With AI, if you don't care about getting generic slop or burning 30 iterations, you don't need prompting skills—otherwise, you want clear direction and a shorter walk.",
+        "You do not need an unnatural, overly formal, or legalistic writing style to talk to an LLM. Bailey emphasizes a design principle: you are the human, and technology should adapt to you—not vice versa (unlike bending our necks over smartphones). Clear, direct, specific everyday prose works best.",
+        "A vivid example is Anthropic's public Claude System Prompt—invisible instructions prepended to your context window at the start of every chat (e.g., instructing Claude to illustrate with examples or metaphors and never curse unless the user asks or curses heavily). Publishing system prompts by version also exemplifies Transparency in responsible AI.",
+        "Assigning a role (e.g., 'seasoned real estate agent advising a brand-new one' or 'high-standards yet supportive software PM') generally outperforms trying to describe a tone from scratch. Crucially, role prompting spotlights an existing corner of the trained weights—it cannot summon expertise absent from training.",
+        "To match your own voice and stay faithful to real facts, use Grounding: supply concrete samples, data, or policy docs (such as five past property descriptions plus a fact sheet with a strict 'do not invent facts' rule). Grounding leverages AI's statistical pattern-finding to capture nuances you couldn't articulate while reducing—though never eliminating—hallucination risk."
+      ],
+      "callout": "Core rule: Don't contort your human voice. Assign roles to spotlight trained expertise; provide concrete samples and data (grounding) to keep your own voice and facts intact."
+    },
+    {
+      "id": "m2_sec2",
+      "diagram_after": "scope_compare",
+      "is_extra": false,
+      "heading": "2. Prompting as Delegation: Scope of Work, 'Interview Me' & Prompt Postmortem",
+      "summary": "Industry AI super-users compare prompting to managing a smart, eager new intern. Spell out a Scope of Work (What/Who/Why/How/Rubric), use 'Interview Me' when requirements aren't clear yet, and finish with a 'Prompt Postmortem' to save reusable prompts and cut wasted tokens.",
+      "paragraphs": [
+        "In Bailey's interviews with industry AI super-users, effective prompting closely mirrored effective human delegation: clear upfront expectations, clean task boundaries, knowing what needs explicit direction, and clear acceptance criteria.",
+        "Using an admittedly anthropomorphizing metaphor, treat AI like a smart, eager new intern who doesn't yet know your office's norms or preferred memo format. Without explicit goals, norms, and rubrics, even strong models miss the mark.",
+        "A complete Scope of Work covers five dimensions: What (goal/task), Who (your role and target audience), Why (occasion and desired impact), How (constraints, grounding sources, format), and Rubric (acceptance criteria defining excellence). As Assignment 2 illustrates, upgrading 'Write me a paragraph about Abraham Lincoln' into a CEO's weekly newsletter brief with audience context, emotional goal, and 20 voice samples pulls any model off generic default lines into custom-fit output.",
+        "When writing a full spec upfront feels daunting, flip the flow with the 'Interview Me' pattern: state a high-level goal and instruct the AI to ask at least 10–15 questions before starting work so it surfaces 'unknown unknowns.' Alternatively, draft your best Scope of Work and ask for at least 3 clarifying questions first.",
+        "After a long back-and-forth (like 30 dorm t-shirt drafts or iterative office memos) finally yields what you want, run a Prompt Postmortem: ask the AI to distill the exchange into a standalone prompt you can reuse on the first try. Fewer iterations save both time and data-center energy—especially now that, as Nvidia CEO Jensen Huang noted, over half of GPU compute goes to inference rather than training."
+      ],
+      "callout": "Prompt workflow: Write a Scope of Work when clear → use 'Interview Me' when fuzzy → capture a standalone 'Prompt Postmortem' once it clicks."
+    },
+    {
+      "id": "m2_sec3",
+      "diagram_after": "observability_check",
+      "is_extra": false,
+      "heading": "3. Trust, Evidence & Observability (Including Reasoning Models)",
+      "summary": "Never ask an LLM to rate its own confidence or audit its own bias—it cannot inspect past node activations. Demand evidence ('show your work'), verify every citation and quote, move process into visible chat (observability checks & echo-backs), and inspect chain-of-thought reasoning traces.",
+      "paragraphs": [
+        "Models are mechanically incapable of self-reflecting on a previous generation. Asking 'Rate your confidence' or 'Did race or gender bias sway your advice?' simply starts a brand-new forward pass that predicts plausible-sounding words without any access to earlier node activations—and because training data reflects human biases, a confident 'no' is unreliable.",
+        "When truth matters, ask for evidence rather than assertions ('show your work' over 'are you sure?'). Request citations and actually open each one—links are often on-topic yet omit the exact claim. Search exact quotes separately, since probabilistic next-token sampling subtly alters wording.",
+        "Observability means collecting visible evidence of how a system operated. While the neural net's interior remains a black box, steps pushed out into the visible chat transcript can be audited and corrected.",
+        "Observability Example 1 (Sanity Check): Bailey recounts uploading a class-profile PDF to Claude and getting plausible major percentages—until a closing line revealed it only analyzed 20 students because its PDF tool hit a 20-page cap silently. Adding 'Tell me the total number of students you found in the file' exposes silent truncation immediately.",
+        "Observability Example 2 (Echo-Back): Append to 'Interview Me': 'Echo back a summary of the requirements as a Scope of Work and let me approve or refine it before you continue.'",
+        "Reasoning models automate internal iteration via Chain of Thought (consuming more tokens by iterating internally before replying). Interfaces expose different levels of observability—as shown in the gardening book epigraphs demo (planting schedule, pest control, climate zones), Claude's thinking view reads like a detailed transcript (weighing copyright and transparently admitting two original lines), whereas Gemini and ChatGPT expose structured outline summaries."
+      ],
+      "callout": "Trust habit: Ask for counts, echo-backs, and real citations—never self-reported confidence scores."
+    },
+    {
+      "id": "m2_sec4",
+      "diagram_after": "lost_in_middle",
+      "is_extra": false,
+      "heading": "4. Context Management: New Topic New Chat, Context Rot & Lost in the Middle",
+      "summary": "Start a fresh chat for every new topic ('new wine into new bottles'). Even on the same topic, long threads suffer from Context Rot (tunnel vision and odd fixations), and long prompts suffer from 'Lost in the Middle'—place critical instructions at the very start or very end.",
+      "paragraphs": [
+        "Quoting Matthew 9:17 ('new wine into new bottles'), Bailey lays down a core habit: New Topic, New Chat! Keeping relationship advice, curry recipes, and calculus help in one marathon thread re-sends every unrelated token on every turn, diluting focus and wasting compute.",
+        "What about the same topic (like a 10-week calculus chat)? Staying in one thread can preserve continuity of your strengths and analogies—but even before the window fills, unnecessary buildup causes Context Rot: tunnel-vision answers, strange persistent fixations (like a one-off SpongeBob analogy haunting future weeks), reinforcing unhealthy loops in sensitive personal chats, and extra token waste.",
+        "Why do messy chats still seem to answer your latest question? Primacy bias (strong attention to the beginning—where the System Prompt sits) and recency bias (strong attention to the end—your newest prompt), documented in LLMs by Stanford's Percy Liang and colleagues (2023).",
+        "The flip side is 'Lost in the Middle' (echoing Dante's Inferno): items buried in the middle of a long prompt get less attention. Always put your highest-priority constraints and rubrics at the very top or very bottom."
+      ],
+      "callout": "Context hygiene: New topic = new chat. Refresh long same-topic threads to avoid Context Rot, and anchor key rules at the start or end—never buried in the middle."
+    },
+    {
+      "id": "m2_sec5",
+      "diagram_after": "resource_matcher",
+      "is_extra": false,
+      "heading": "5. Resource Management & Maintaining Your Independent Voice",
+      "summary": "Effective prompting often aligns with budget and environmental savings: match model effort to the task, paste text instead of screenshots, and skip LLMs for calculators or Ctrl+F. Never delegate knowing your own mind, and build mini-lesson logs + skill 'smoke detectors' against quiet atrophy.",
+      "paragraphs": [
+        "A fortunate pattern across Lecture 2: Effective = Environmentally friendly = Budget-friendly. Clean specs, fresh chats, and reusable postmortems cut wasted turns, API costs, and data-center electricity simultaneously.",
+        "Three resource habits: (1) Match model size and effort level to task difficulty (don't run maximum thinking effort just to trim 510 words to 500 or check spelling); (2) Avoid bulkier inputs—copy-paste raw text instead of uploading text screenshots; (3) Skip LLMs when simpler tools win (calculator for 37 × 45, Ctrl+F to find a word, plain search for an exact citation).",
+        "Above all, never delegate knowing your own mind. Like water flowing downhill along the path of least resistance, an undirected LLM follows its thickest probability lines—yielding the average of 'other people's fantasies' (Audre Lorde, Sister Outsider, 1984).",
+        "Guard what you know so you don't become the boss whose interns understand the work better than they do. After AI fixes something for you (as Bailey does with Claude Code), ask it to explain step-by-step how you could do it yourself next time and keep a running document of mini-lessons—heeding Karis Nemik's warning in Andor about forgetting skills once reliant on imperial tech.",
+        "Veteran engineers interviewed for the course noticed routine coding skills had quietly eroded only when forced to work without AI. Because internal intuition misses slow atrophy, Week 2's reflection asks you to design an external 'smoke detector' alarm for one skill you want to keep sharp."
+      ],
+      "callout": "Closing principle: Know what you want (don't drift down thick average lines) and guard what you know with mini-lesson logs and an explicit skill smoke detector."
+    },
+    {
+      "id": "m2_sec6",
+      "diagram_after": null,
+      "is_extra": true,
+      "heading": "6. Assignment 2 Bridge & Privacy Note",
+      "summary": "Assignment 2 (Models + Prompting) features blind comparison of 3 responses on a Stanford sustainability budget table, a 'How am I perceived?' writing-voice mirror, and an 'Interview Me' exercise. Use anonymized text when testing personal writing.",
+      "paragraphs": [
+        "Style Fingerprints & Blind Evaluation (Assignment 2, pp. 2–4): The assignment includes Ethan Mollick's parody of distinct model styles alongside three real outputs for the $10,000 / 8-hour sustainability pilot prompt. Because Stanford's PDF leaves the exact model reveal for live tutorial discussion, our app keeps the comparison strictly honest—focusing on tradeoffs, word-count constraints, and post-pilot metrics rather than guessing model names.",
+        "Privacy Note for 'How am I perceived?': When testing how an LLM infers your seniority, tone, or motives from a multi-paragraph writing sample, remove real names, confidential work details, or sensitive personal data first."
+      ],
+      "callout": "Source transparency: Assignment 2's PDF intentionally omits which model produced Responses 1, 2, and 3 until live tutorial; evaluate them purely on evidence and criteria."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Lecture 2 YouTube Recording — Cynthia Bailey (76 min)",
+      "url": "https://www.youtube.com/watch?v=Qhf1mp74tbk"
+    },
+    {
+      "label": "CS193T Lecture 2: Core Prompting (Stanford)",
+      "url": "https://web.stanford.edu/class/archive/cs/cs193t/cs193t.1272/lectures/"
+    },
+    {
+      "label": "Assignment 2: Models + Prompting (Stanford)",
+      "url": "https://web.stanford.edu/class/archive/cs/cs193t/cs193t.1272/assignments/2-models-prompting/"
+    }
+  ]
+}

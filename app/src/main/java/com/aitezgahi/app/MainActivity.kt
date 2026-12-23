@@ -76,6 +76,17 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
                         onBack = { activeModuleId = null },
                         onOpenEngineSettings = { activeModuleId = null; activeTab = MainTab.ENGINES }
                     )
+                    2 -> Module2RealScreen(
+                        isWide = isWide,
+                        lang = lang,
+                        strings = strings,
+                        engineConfig = engineConfig,
+                        client = client,
+                        glossary = curriculum.glossary,
+                        onOpenGlossary = openGlossary,
+                        onBack = { activeModuleId = null },
+                        onOpenEngineSettings = { activeModuleId = null; activeTab = MainTab.ENGINES }
+                    )
                     8 -> if (openModule8SpecialLab) {
                         Module8EvalScreen(
                             isWide = isWide,

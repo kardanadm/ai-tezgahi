@@ -1,0 +1,110 @@
+{
+  "id": 2,
+  "title": "Ders 2: Temel İstem Sanatı, Güven ve Bağlam",
+  "subtitle": "Stanford CS193T (Thinking with AI) • Lecture 2 (40 Slayt + 76 dk Ders Kaydı) & Assignment 2",
+  "meta_badge": "Tam Kaynaklı • 6 Bölüm + 4 Etkileşimli Şema + Modeller & Interview Me Deneyi",
+  "sections": [
+    {
+      "id": "m2_sec1",
+      "diagram_after": null,
+      "is_extra": false,
+      "heading": "1. İyi İstem Nedir? Doğal Dil, Sistem İstemi ve Temellendirme (Grounding)",
+      "summary": "İyi istem için yapay veya robotik bir dil uydurman gerekmez; insan sensin, araç sana uymalıdır. Net ve doğrudan yaz, gerekirse rol ata (mevcut ağırlıklara ışık tutar) ve kendi sesini korumak için doğrudan kendi yazı örneklerini vererek temellendirme (grounding) yap.",
+      "paragraphs": [
+        "Cynthia Bailey 2. dersi Lewis Carroll'un 1865 tarihli Alice Harikalar Diyarında kitabındaki ünlü diyalogla açar: Alice Cheshire Kedisi'ne \"Buradan hangi yöne gitmeliyim?\" diye sorar. Kedi: \"Nereye varmak istediğine bağlı.\" Alice: \"Neresi olduğu pek umurumda değil, yeter ki bir yere varayım.\" Kedi: \"Yeterince uzun yürürsen mutlaka bir yere varırsın.\" Yapay zekâyla çalışırken de durum aynıdır: Ne istediğini bilmiyorsan veya 30 deneme sonunda ancak razı olduğun vasat bir çıktıyla (\"slop\" / özensiz yığın) yetiniyorsan stratejiye ihtiyacın yoktur. Bu dersin amacı, akıntıya kapılan bir gemi gibi sürüklenmek yerine gerçekten yelken açmak ve o uzun yürüyüşü kısaltmaktır.",
+        "İlk kural üslupla ilgilidir: Yapay zekâya yazarken yapay, aşırı resmî, hukuk dili gibi veya bilgisayar komutuna benzeyen bir üslup takınmana gerek yoktur. Cynthia burada güçlü bir ilke koyar: \"İnsan sensin; teknoloji sana uyum sağlamalı, sen teknolojiye değil.\" (Telefon ekranına bakmaktan boynumuzun bükülmesi, aracın insana değil insanın araca uydurulmasının ters örneğidir.) Python veya C++ gibi katı sözdizimi kuralları yerine sade, doğrudan ve açık konuşmak yeterlidir.",
+        "Doğrudan konuşmanın en çarpıcı örneği Anthropic'in kamuya açık Claude Sistem İstemi'dir (System Prompt). 1. derste gördüğümüz bağlam penceresinde senin yazdığın istemin hemen üstünde, şirketin her sohbetin başına gizlice yerleştirdiği görünmez bir talimat bloğu durur. Örneğin: \"Claude açıklamaları örnekler, düşünce deneyleri veya benzetmelerle zenginleştirebilir. Claude, kullanıcı istemedikçe veya kendisi çok küfretmedikçe asla küfretmez; o zaman bile çok seyrek kullanır.\" Görüldüğü gibi \"son 3 paragrafta 7 küfür varsa\" gibi katı kod kuralları yerine normal insan cümleleri kullanılır. Üstelik Anthropic'in bu sistem istemlerini sürümlerine göre herkese açık yayınlaması, sorumlu yapay zekâda Şeffaflık (Transparency) ilkesinin güçlü bir örneğidir.",
+        "Belirli bir bakış açısı veya üslup istediğinde modele rol atamak işe yarar: \"Deneyimli bir emlak danışmanı gibi davran ve sektöre yeni giren bana şu satılmayan ev için tavsiye ver\" veya \"Standartları çok yüksek ama destekleyici ve özenli bir yazılım proje yöneticisi gibi davran, şu belgeye geri bildirim ver.\" Rol atamak, o mesleğin üslubunu kendi kelimelerinle uzun uzun tarif etmeye çalışmaktan daha etkilidir; ancak kritik sınır şudur: Rol atamak modelin trilyonlarca parametresindeki mevcut bir uzmanlık köşesine spot ışığı tutar, eğitim verisinde hiç olmayan yeni bilgiyi yoktan var edemez.",
+        "Modelin kendi sesini ve üslubunu yakalamasını istiyorsan kendini tarif etmek yerine kendi yazdığın örnekleri ver — bu tekniğe Temellendirme (Grounding) denir. Dersteki örnek: \"İşte başka evler için yazdığım 5 emlak ilanı ve yeni evin bilgi föyü. Yeni ilanı bu föye ve benim üslubuma göre yaz; üslubuma uygun renk katabilirsin ama ev hakkında föyde yazmayan hiçbir somut olguyu uydurma.\" Temellendirme hem kendi sesini korur, hem senin bile farkında olmadığın ince yazım alışkanlıklarını istatistiksel olarak yakalar, hem de halüsinasyon riskini azaltır (sıfırlamaz; çünkü sistem hâlâ olasılıksal sonraki token tahmini yapar)."
+      ],
+      "callout": "Temel ilke: Kendini istatistiksel bir araca uydurmak için sesini eğip bükme. Rol atayarak mevcut uzmanlık bölgesine ışık tut; kendi sesin ve gerçek verilerin için Temellendirme (Grounding) örnekleri ver."
+    },
+    {
+      "id": "m2_sec2",
+      "diagram_after": "scope_compare",
+      "is_extra": false,
+      "heading": "2. Yetki Devri Olarak İstem: İş Kapsamı (Scope of Work), \"Bana Soru Sor\" ve İstem Otopsisi",
+      "summary": "Sektördeki deneyimli AI kullanıcılarına göre iyi istem yazmak, iyi bir yöneticinin iş devretmesine benzer. Net bir İş Kapsamı (Ne/Kim/Neden/Nasıl/Kriter) ver; baştan yazamıyorsan \"Bana Soru Sor\" (Interview Me) kalıbıyla gereksinimleri AI'a çıkarttır; iyi sonuca ulaştığında \"İstem Otopsisi\" ile tek seferlik temiz istemi sakla.",
+      "paragraphs": [
+        "Cynthia Bailey, yazılım sektöründe yapay zekâyı en verimli kullanan uzmanlarla yaptığı görüşmelerde ortak bir tema yakalar: Bir insana iyi iş devretmekle (delegation) bir yapay zekâya iyi istem vermek neredeyse aynı beceriyi gerektirir. İyi bir yönetici beklentileri baştan net koyar, işi temiz böler, neyin açık tarif gerektirdiğini bilir ve kabul kriterini (rubric) önceden söyler. Aksi hâlde karşı taraf saatlerce uğraşır, sonucu getirir ve \"ben bunu kastetmemiştim\" diye her şey çöpe gider.",
+        "Uzmanların önerdiği zihinsel benzetme (1. dersteki insanlaştırma uyarısını saklı tutarak): Yapay zekâyı ofisine yeni başlamış, çok zeki ve hevesli ama şirket kültürünü ve senin çalışma alışkanlıklarını henüz hiç bilmeyen bir stajyer gibi düşün. Hedefleri ve kuralları açıkça yazmazsan, bütün iyi niyetine ve zekâsına rağmen işi senin istediğin gibi yapamaz.",
+        "Tek seferde isabetli sonuç almak için İş Kapsamı (Scope of Work) şablonu 5 parçadan oluşur: (1) Ne (What): Görev ve hedef; (2) Kim (Who): Senin rolün ve hedef kitle; (3) Neden (Why): Bu işin vesilesi ve yaratmak istediğin etki; (4) Nasıl (How): Kısıtlar (ör. en fazla 2 sayfa), temellendirme kaynakları ve çıktı biçimi; (5) Başarı Ölçütü (Rubric): Çıktının \"mükemmel\" sayılması için minimum kabul kriterleri. Ödev 2'deki karşılaştırma bunu netleştirir: \"Abraham Lincoln hakkında bir paragraf yaz\" yerine; küçük bir şirketin CEO'su olarak haftalık bültende zor dönemden geçen çalışanlara ince bir umut mesajı vermek için Lincoln'ün engellere rağmen yılmadığı anlara odaklanan ve 20 eski bülten örneğiyle desteklenen istem, hangi model seçilirse seçilsin modeli ortalama/kalın olasılık çizgilerinden çıkarıp işe özel bir sonuca taşır.",
+        "Peki baştan böyle ayrıntılı bir kapsam yazmak zorsa? İşte ikinci güçlü kalıp: \"Bana Soru Sor\" (Interview Me). Yüksek düzeyde hedefini söyle ve ekle: \"Kuruluşum için bir etkinlik planlamama yardım etmeni istiyorum. İşe başlamadan önce gereksinimleri öğrenmek için bana en az 10 soru (ödevde 15 soru) sorarak röportaj yap.\" Böylece aklına bile gelmeyen bilinmeyen eksikleri (unknown unknowns) model tek tek sorarak ortaya çıkarır. Bir diğer varyasyon: Yazabildiğin kadar kapsamı yazıp \"İşe başlamadan önce bana en az 3 netleştirici soru sor ve yanıtlarıma göre kapsamı güncelle\" demektir.",
+        "Uzun bir \"Bana Soru Sor\" oturumundan veya 30 turluk yorucu bir deneme–yanılma (ör. yurt tişörtü veya ofis bilgi notu tasarımı) sürecinden sonra tam aradığın sonuca ulaştığında dur ve İstem Otopsisi (Prompt Postmortem) yap: \"Tam olarak aradığım şey buydu. Gelecekte bu çıktıyı ilk denemede alabilmem için kendi başına çalışan ayrıntılı bir istem yaz.\" Bu alışkanlık hem zaman kazandırır hem de çevre dostudur: Tekrar eden işlerde 30 tur yerine ilk denemede sonuca ulaşmak daha az token ve daha az veri merkezi enerjisi harcar. (Videoda bir öğrencinin sorusu üzerine Cynthia, Nvidia CEO'su Jensen Huang'ın artık satılan GPU'ların yarıdan fazlasının eğitim yerine çıkarım/inference için kullanıldığını söylediğini hatırlatır: Tek bir istemin enerjisi küçüktür ama milyarlarca çalışanın günlük toplamı devasa bir enerjiye ulaşır.)"
+      ],
+      "callout": "Üçlü istem döngüsü: Biliyorsan İş Kapsamı (Ne/Kim/Neden/Nasıl/Kriter) yaz → Net değilsen 'Bana Soru Sor' (Interview Me) yaptır → İyi sonuca ulaşınca 'İstem Otopsisi' ile kalıcı istemi damıtıp sakla."
+    },
+    {
+      "id": "m2_sec3",
+      "diagram_after": "observability_check",
+      "is_extra": false,
+      "heading": "3. Güven, Kanıt ve Gözlemlenebilirlik (Trust, Evidence & Observability)",
+      "summary": "Modele \"Ne kadar eminsin?\" veya \"Önyargı oldu mu?\" diye sormak teknik olarak anlamsızdır; model kendi eski düğüm aktivasyonlarını göremez. Bunun yerine kanıt iste, kaynakları tek tek açıp kontrol et, alıntıları ayrıca arat ve Gözlemlenebilirlik (Observability) için ara adımları görünür sohbete taşı.",
+      "paragraphs": [
+        "Modeller kendileri hakkında konuşmakta yapısal olarak başarısızdır. Bir yanıt aldıktan sonra \"Az önce verdiğin cevaptan ne kadar eminsin, 10 üzerinden puanla?\" veya \"İşe alım tavsiyende ırk ya da cinsiyet gibi önyargılar etkili oldu mu?\" diye sormak önerilmez. Nedeni 1. dersteki sinir ağı şemasında yatar: Model az önceki yanıtı üretirken içeride hangi kavram düğümlerinin ne kadar yandığına sonradan erişemez. Ona \"emin misin?\" dediğinde geriye dönüp kendi beynine bakmaz; sadece bu yeni soruyu bağlam penceresine koyup kulağa cevap gibi gelen yepyeni bir sonraki token dizisi üretir. Üstelik eğitim verisi insan dünyasının önyargılarını barındırdığı için, modelin \"hayır, hiç önyargı yok\" demesi gerçeği değil, duymak istediğin güvenli cevabı yansıtır.",
+        "Doğruluk önemli olduğunda ilke nettir: İddia değil, kanıt iste (\"Emin misin?\" yerine \"İşlemini / dayanağını göster\"). Olgusal bir iddia için kaynakça iste ve her bağlantıyı tek tek açıp oku; Cynthia Google AI yanıtlarında bile bağlantının konuyla ilgili çıkıp ama metindeki o spesifik iddiayı aslında hiç içermediği durumlara sık rastladığını vurgular. Doğrudan alıntılar (ör. ünlü bir söz) içinse alıntıyı ayrıca arama motorunda teyit et; olasılıksal token üretimi (temperature sıfır değilse) eş anlamlı birkaç kelimeyi sessizce değiştirip alıntıyı bozabilir.",
+        "Güveni artırmanın en pratik yolu Gözlemlenebilirlik (Observability) kurmaktır: Bir sistemin işleyişine dair dışarıdan okunabilir kanıt toplamak. Sinir ağının kara kutusunun içini göremiyoruz ama kara kutunun dışına, yani görünür sohbet metnine döktüğümüz her ara adım izlenebilir hâle gelir.",
+        "Dersteki gerçek hayat vakası (Örnek 1 — Hızlı Kontrol): Cynthia, sınıftaki tüm öğrencilerin profillerini içeren bir PDF'i Claude'a verip en yaygın 5 bölümü ve yüzdeleri ister. Claude gayet ikna edici oranlarla döner ama en altta \"sınıfınızdaki 20 kişi için raporum\" yazar. Oysa sınıfta çok daha fazla öğrenci vardır! Sorgulandığında araç, kullandığı PDF okuyucunun 20 sayfa sınırı olduğunu ve sadece ilk 20 sayfayı okuduğunu itiraf eder — üstelik bunu baştan hiç söylememiştir. Çözüm tek bir ek cümledir: \"Önce dosyada bulduğun toplam öğrenci sayısını yaz, sonra yüzdeleri hesapla.\" Bu küçük akıl sağlığı kontrolü (sanity check), dosyanın gerçekten tamamının okunup okunmadığını anında açığa çıkarır.",
+        "Örnek 2 — Özet Geri Okutma (Echo Back): \"Bana Soru Sor\" kalıbının sonuna şu cümleyi ekle: \"Sorular bitince gereksinimlerin özetini bir İş Kapsamı biçiminde bana geri oku; ben onaylayıp düzeltmeden işe geçme.\" Böylece modelin senin yanıtlarından neleri önemsediğini iş bitmeden görüp müdahale edebilirsin.",
+        "Akıl Yürütme Modelleri (Reasoning Models) bu gözlemlenebilirlik fikrini kısmen otomatikleştirir: İlk ürettiği metni hemen sana vermek yerine, Düşünce Zinciri (Chain of Thought) denilen süreçte kendi içinde birden fazla tur metin üretip tartıştıktan sonra son cevabı verir (daha fazla token harcar). Dersteki bahçecilik kitabı bölüm başlıkları (ekim takvimi, zararlı kontrolü, iklim kuşakları) örneğinde olduğu gibi, bu iç metnin ne kadarının gösterildiği ürüne göre değişir: Claude (Thinking açıkken) neredeyse tam döküm gibi ayrıntılı düşünme metni gösterir (telif hakkı kaygısını tartıp iki sözü kendisinin yazdığını dürüstçe belirtir); Gemini ve ChatGPT ise düşünme adımlarının özet bir taslağını (\"Show thinking steps\" / Düşünme adımlarını göster) sunar."
+      ],
+      "callout": "Güven kuralı: Modele 'Emin misin?' diye sorma; 'Toplam kaç kayıt buldun?', 'Önce kapsamı geri oku' ve 'Kaynağı ver' diyerek süreci kara kutudan görünür sohbete çıkar."
+    },
+    {
+      "id": "m2_sec4",
+      "diagram_after": "lost_in_middle",
+      "is_extra": false,
+      "heading": "4. Bağlam Yönetimi: Yeni Konu Yeni Sohbet, Bağlam Çürümesi ve Ortada Kaybolma",
+      "summary": "Yeni bir konuya geçtiğinde mutlaka yeni sohbet aç (yeni şarap yeni tulum). Aynı konuda bile sohbet aşırı uzarsa Bağlam Çürümesi (Context Rot) oluşur; ayrıca uzun istemlerde model en başa (öncelik) ve en sona (yenilik) daha çok dikkat ettiği için ortadaki kurallar kaybolabilir (Lost in the Middle).",
+      "paragraphs": [
+        "Bağlam penceresini yönetmek tüm dönemin gizli sosudur. Ders, Matta 9:17'deki o eski sözle girer: \"Kimse yeni şarabı eski tulumlara koymaz; yoksa tulumlar patlar... Yeni şarap yeni tulumlara konur, böylece ikisi de korunur.\" Yapay zekâdaki birebir karşılığı: Yeni Konu, Yeni Sohbet! (New Topic, New Chat!)",
+        "Birçok kişi tek bir sohbet penceresini aylarca kullanır: Önce ilişki tavsiyesi (\"ayrılık, sınırlar, duygular\"), sonra köri tarifi (\"Hindistan cevizi sütü, garam masala, kısık ateş\"), en sonda da kalkülüs ödevi (\"zincir kuralını anlat\"). Her yeni mesajda önceki tüm sohbet geçmişi (senin yazdıkların + AI'ın yanıtları) bağlam penceresinde modele yeniden gönderilir. Kalkülüs çözerken bağlamda köri tarifinin durması hem modelin odağını sulandırır hem de gereksiz yere binlerce token ve elektrik yakar.",
+        "Peki konu aynıysa hep aynı sohbette mi kalmalı? Cevap: Bazen evet, bazen hayır. Örneğin dönem boyunca aynı kalkülüs sohbetinde kalmanın artısı, önceki zorlandığın yerleri ve sevdiğin benzetmeleri hatırlamasıdır. Ancak pencere henüz dolmasa bile gereksiz birikim Bağlam Çürümesi (Context Rot) yaratır: (1) Model tünel görüşüne girer, spontane ve taze bakışını yitirir; (2) Tek seferlik garip sapmalar takıntıya dönüşür — Cynthia'nın videodaki örneği: üç hafta önce gelen SüngerBob benzetmesine hafif tepki verdiysen model seni SüngerBob hayranı sanıp her hafta aynı takıntıyı sürdürebilir; (3) En uç kişisel sohbetlerde uzun geçmiş, sağlıksız veya komplo içerikli döngüleri giderek pekiştirebilir; (4) Bir ay önceki konu artık bugünkü ihtiyacınla ilgisizdir ve gereksiz hesaplama yükü taşır.",
+        "Peki karışık sohbette bile model bazen son soruya nasıl fena yanıt vermiyor? Çünkü 2023'te Stanford'dan Percy Liang ve arkadaşlarının belgelediği, insan psikolojisinden de bilinen iki dikkat önyargısı vardır: Öncelik Önyargısı (Primacy Bias — en baştakini daha iyi hatırlama) ve Yenilik Önyargısı (Recency Bias — en sondakini daha iyi hatırlama). (İş mülakatında saat seçebiliyorsan ilk ya da son sırayı kapma tavsiyesi de buradan gelir!) Bağlam penceresinin en başında Sistem İstemi, en sonunda ise son mesajın durduğu için model bunlara yüksek dikkat verir.",
+        "Bunun tehlikeli yan etkisi Ortada Kaybolma (Lost in the Middle) olgusudur (slaytta Dante'nin Cehennem'inden: \"Yaşam yolumuzun ortasında doğru yol kaybolmuştu\"). Çok uzun ve ayrıntılı bir İş Kapsamı yazıyorsan, en kritik kuralları ve kısıtları metnin tam ortasına gömme; mutlaka en başa veya en sona yerleştir."
+      ],
+      "callout": "Bağlam hijyeni: Yeni konuda yeni sohbet aç. Aynı konuda sohbet hantallaşırsa özet çıkarıp temiz sohbete geç (Bağlam Çürümesi). Uzun istemlerde en kritik kuralları ortaya değil, en başa veya en sona koy."
+    },
+    {
+      "id": "m2_sec5",
+      "diagram_after": "resource_matcher",
+      "is_extra": false,
+      "heading": "5. Kaynak Yönetimi ve Bağımsız Sesini Korumak",
+      "summary": "Çoğu zaman en etkili AI kullanımı aynı zamanda en bütçe ve çevre dostu olandır. Göreve uygun model/efor seç, ekran görüntüsü yerine düz metin ver, basit işlerde LLM kullanma. En önemlisi: Kendi fikrini bil (kalın ortalama çizgilere kapılma) ve becerini korumak için mini-ders defteri ile duman dedektörü kur.",
+      "paragraphs": [
+        "Derste defalarca karşımıza çıkan sevindirici bir çakışma vardır: Etkili Kullanım = Çevre Dostu Kullanım = Bütçe Dostu Kullanım. Her zaman %100 örtüşmeseler de (ör. temiz istemle ilk denemede sonuca ulaşmak, gereksiz eski sohbeti taşımamak) çoğu zaman aynı iyi alışkanlıklar üçünü birden iyileştirir.",
+        "Üç somut kaynak yönetimi alışkanlığı: (1) Göreve uygun model ve düşünme eforu seç — 510 kelimelik bir metni 500 kelimeye kısaltmak veya yazım hatası bakmak için en ağır akıl yürütme modelini en yüksek eforda çalıştırmak israftır. (2) Gereksiz ağır girdi biçiminden kaçın — elinde metin varsa ekran görüntüsü çekip yükleme, metni doğrudan kopyala-yapıştır; yoksa model önce pahalı görüntü okuma işlemi yapmak zorunda kalır. (3) Bazen LLM hiç doğru araç değildir — 37 × 45 işlemini hesap makinesiyle yap, uzun belgede bildiğin bir kelimeyi Ctrl+F ile ara, kaynakça ararken düz arama motoru kullan.",
+        "Dersin kapanışındaki en önemli bölüm: Bağımsız Sesini Korumak. Yapay zekâya asla devretmemen gereken tek güç, kendi zihnini ve ne istediğini bilmektir. 1. dersteki kalın ağırlık çizgilerini hatırla: Yapay zekâ, yamaçtan aşağı en az dirençli yolu izleyen bir dere gibi hep en kalın çizgilere (eğitim verisinin ortalamasına) akar. Kendi bakış açını ortaya koyup direksiyonu çevirmezsen eline geçen şey başkalarının ortalamasıdır. Slaytta Audre Lorde'un 1984 tarihli Sister Outsider sözü yer alır: \"Kendimi kendim tanımlamasaydım, başkalarının benim için kurduğu fantezilerin içinde ezilip yutulurdum.\"",
+        "İkinci tehlike Bildiğini Yitirmektir: İstem vermeyi yetki devri gibi yönetirken, işin nasıl yürüdüğünü stajyerlerinden daha az bilen o yöneticiye dönüşme riski vardır. Cynthia bunun için pratik bir koruma yöntemi paylaşır: Claude Code gibi bir araç web sitesindeki bir hatayı çözdüğünde durup \"Harika, şimdi bunu bir dahaki sefere kendim yapabilmem için tam olarak ne yaptığını adım adım yaz\" der ve bu mini dersleri tek bir belgede toplayıp ara sıra okur. Slaytta Andor dizisinden Karis Nemik'in sözü yankılanır: \"İmparatorluk teknolojisine bağımlı hâle geldik ve kendimizi savunmasız bıraktık. Eskiden bildiğimiz ama unuttuğumuz şeylerin listesi büyüyor... özgürlük gibi.\"",
+        "Sektördeki deneyimli yazılımcılarla yapılan görüşmelerde çarpıcı bir gerçek çıkar: On yıllardır yaptıkları sıradan bir işi bir gün AI olmadan yapmaya kalktıklarında, o beceriyi ne ara unuttuklarını ancak o an fark etmişlerdir. Kendi hissine güvenmek yetmez; becerin sessizce körelirken bunu kendi başına fark edemezsin. Bu yüzden 2. haftanın refleksiyon sorusu dışsal bir erken uyarı sistemi, yani bir \"duman dedektörü\" tasarlamanı ister."
+      ],
+      "callout": "Kapanış ilkesi: Kendi sesini ve fikrini AI'a devretme (yoksa en kalın ortalama çizgilere sürüklenirsin). AI'a yaptırdığın kritik işlerden sonra 'bunu kendim nasıl yaparım?' diye sorup mini-ders defteri tut."
+    },
+    {
+      "id": "m2_sec6",
+      "diagram_after": null,
+      "is_extra": true,
+      "heading": "6. Ödev 2 Köprüsü ve Gizlilik Notu (Assignment 2)",
+      "summary": "Assignment 2 (Models + Prompting) üç uygulama içerir: Stanford sürdürülebilirlik bütçesinde 3 farklı model çıktısını kör kıyaslama, kendi yazınla 'Ben Nasıl Algılanıyorum?' analizi ve 'Interview Me' çalışması. Kişisel yazını test ederken gizlilik için anonimleştirilmiş metin kullan.",
+      "paragraphs": [
+        "Model Üslupları ve Parodi Notu (Assignment 2, Sayfa 4): Ödev PDF'inde Ethan Mollick'in ünlü gözlemine yer verilir — farklı modeller sadece içerikte değil, belirgin üslup parmak izlerinde de ayrışır (ör. temkinli, bol gözlemli ama kesin karar vermekten kaçınan parodi üslup). 2. Deney sekmesindeki Stanford sürdürülebilirlik bütçesi etkinliğinde (10.000$ bütçe, en fazla 8 saat/hafta) aynı isteme verilmiş 3 gerçek yanıtı kendi başarı kriterlerinle kıyaslayacaksın. Dürüstlük notu: Stanford, 1–2–3 numaralı yanıtların hangi modellere ait olduğunu PDF'te yazmayıp canlı oturuma bıraktığı için biz de model adı uydurmuyoruz; odak noktamız içerik, ödünleşim ve ölçüm farklarını yakalamak.",
+        "Gizlilik Uyarısı (\"Ben Nasıl Algılanıyorum?\" Egzersizi): Ödevin 2. bölümünde kendi yazdığın birkaç paragraflık bir metni güçlü bir modele verip yazar olarak nasıl algılandığını (kıdem, özgüven, niyet) analiz ettirmen ve tonu %10 kaydırman istenir. Bu alıştırmayı yaparken gerçek kişi adları, şirket sırları veya hassas kişisel bilgiler içeren gerçek e-postaları doğrudan yapıştırmak yerine, isimleri değiştirilmiş ya da anonimleştirilmiş bir yazı örneği kullanman en güvenli yoldur."
+      ],
+      "callout": "Kaynak şeffaflığı: Activity 1'deki 3 yanıtın hangi modellere ait olduğu resmî ödev PDF'inde açıklanmamıştır; bu yüzden kıyaslama yalnızca içerik, kanıt ve üslup ölçütleri üzerinden yapılır."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Lecture 2 YouTube Kaydı — Cynthia Bailey (76 dk)",
+      "url": "https://www.youtube.com/watch?v=Qhf1mp74tbk"
+    },
+    {
+      "label": "CS193T Lecture 2: Core Prompting (Stanford)",
+      "url": "https://web.stanford.edu/class/archive/cs/cs193t/cs193t.1272/lectures/"
+    },
+    {
+      "label": "Assignment 2: Models + Prompting (Stanford)",
+      "url": "https://web.stanford.edu/class/archive/cs/cs193t/cs193t.1272/assignments/2-models-prompting/"
+    }
+  ]
+}

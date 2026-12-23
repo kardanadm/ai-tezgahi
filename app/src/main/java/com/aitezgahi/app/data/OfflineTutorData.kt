@@ -31,8 +31,8 @@ object OfflineTutorRepository {
 
     fun getPack(moduleId: Int, lang: AppLang): OfflineTutorPack = when (moduleId) {
         1 -> buildModule1(lang)
-        // Future modules (2..9) register here:
-        // 2 -> buildModule2(lang)
+        2 -> buildModule2(lang)
+        // Future modules (3..9) register here
         else -> OfflineTutorPack(moduleId = moduleId, topics = emptyList())
     }
 
@@ -850,4 +850,760 @@ Stanford CS193T (*Thinking with AI*) не требует программиро�
             )
         )
     )
+
+    private fun buildModule2(lang: AppLang): OfflineTutorPack = when (lang) {
+        AppLang.TR -> buildModule2Tr()
+        AppLang.EN -> buildModule2En()
+        AppLang.RU -> buildModule2Ru()
+    }
+
+    // ---------------------------------------------------------------------
+    // MODULE 2 — TURKISH (TR)
+    // ---------------------------------------------------------------------
+    private fun buildModule2Tr(): OfflineTutorPack = OfflineTutorPack(
+        moduleId = 2,
+        topics = listOf(
+            OfflineTutorTopic(
+                id = "m2_from_scratch",
+                chipLabel = "2. dersi sıfırdan, tam derinlikte adım adım anlat",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Adım 1/6: İyi İstem, Sistem İstemi ve Temellendirme",
+                        fullMarkdown = """
+### Adım 1/6 — İyi İstem Nedir? Doğal Dil, Rol ve Temellendirme (Grounding)
+
+Lecture 2, *Alice Harikalar Diyarında* (1865) diyaloğuyla açılır: Nereye varmak istediğini bilmiyorsan hangi yoldan gittiğinin önemi yoktur — yeterince yürürsen bir yere (muhtemelen özensiz bir çıktıya, yani *"slop"*a) varırsın. İyi istem sanatı, o uzun yürüyüşü kısaltmak ve dümeni elde tutmaktır.
+
+**1. Doğal insan dili kullan:**
+* Aşırı resmî, robotik veya hukuk dili gibi yapay bir üslup uydurmana gerek yok. Cynthia'nın ilkesi net: **İnsan sensin; araç sana uymalı, sen araca değil.**
+* **Sistem İstemi (System Prompt):** Anthropic'in kamuya açık Claude sistem isteminde bile katı kod kuralları yerine normal insan cümleleri vardır (*"açıklamaları örnek ve benzetmelerle destekleyebilir; kullanıcı istemedikçe küfretmez"*). Bunu açık yayınlamak sorumlu AI'da **Şeffaflık (Transparency)** örneğidir.
+
+**2. Rol atama vs. Temellendirme (Grounding):**
+* **Rol atama** (*"Deneyimli bir emlak danışmanı gibi davran"*): Modelin trilyonlarca parametresindeki mevcut bir uzmanlık köşesine spot ışığı tutar; eğitimde olmayan yeni bilgi yaratmaz.
+* **Temellendirme (Grounding):** Kendi üslubunu tarif etmek yerine **5 eski yazı örneğini + gerçek bilgi föyünü** verip *"föyde olmayan hiçbir olguyu uydurma"* demek, hem kendi sesini korur hem halüsinasyon riskini azaltır.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Adım 1/6 — Doğal Dil, Rol ve Temellendirme
+Yapay robot dili yerine net ve doğrudan konuş. **Rol atama** mevcut eğitim ağırlıklarına ışık tutar; kendi sesini ve gerçek verileri korumak için doğrudan örnek belgelerle **Temellendirme (Grounding)** yap.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Adım 2/6: İş Kapsamı, 'Bana Soru Sor' ve İstem Otopsisi",
+                        fullMarkdown = """
+### Adım 2/6 — Yetki Devri: Scope of Work, "Interview Me" ve Prompt Postmortem
+
+Sektördeki deneyimli AI kullanıcıları, istem yazmayı ofise yeni başlamış **zeki ama hevesli bir stajyere iş devretmeye** benzetir (insanlaştırma uyarısını unutmadan!). Beklentiyi baştan yazmazsan stajyer bütün iyi niyetine rağmen bambaşka bir sonuç getirir.
+
+**1. İş Kapsamı (Scope of Work) — 5 sütun:**
+* **Ne (What):** Görev ve hedef
+* **Kim (Who):** Senin rolün ve hedef kitle
+* **Neden (Why):** Vesile ve yaratmak istediğin etki
+* **Nasıl (How):** Kısıtlar (sayfa/kelime sınırı), kaynaklar, çıktı biçimi
+* **Başarı Ölçütü (Rubric):** Çıktının "oldu" sayılması için kabul kriterleri
+
+*(Ödev 2 örneği: `"Write me a paragraph about Abraham Lincoln"` — *"Abraham Lincoln hakkında bir paragraf yaz"* yerine CEO rolünü, zor dönemden geçen çalışanlara umut hedefini ve 20 eski bülteni vermek modeli kalın ortalama çizgilerden çıkarır.)*
+
+**2. "Bana Soru Sor" (Interview Me):**
+Baştan kapsam yazmak zorsa hedefi söyle ve ekle: *"İşe başlamadan önce gereksinimleri öğrenmek için bana en az 10–15 soru sor."* Böylece aklına gelmeyen bilinmeyen eksikleri (*unknown unknowns*) model ortaya çıkarır.
+
+**3. İstem Otopsisi (Prompt Postmortem):**
+Uzun denemeler sonunda tam istediğin çıktıyı yakaladığında sor: *"Bunu bir dahaki sefere ilk denemede alabilmem için tek başına çalışan temiz bir istem yaz."* Hem zaman hem token/enerji tasarrufu sağlar.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Adım 2/6 — İş Kapsamı, Interview Me & Postmortem
+Net biliyorsan **İş Kapsamı (Ne/Kim/Neden/Nasıl/Kriter)** yaz; net değilsen **"Bana Soru Sor" (Interview Me)** ile gereksinimleri çıkarttır; iyi sonuca ulaşınca **İstem Otopsisi (Prompt Postmortem)** ile kalıcı istemi kaydet.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Adım 3/6: Güven, Kanıt ve Gözlemlenebilirlik",
+                        fullMarkdown = """
+### Adım 3/6 — Güven, Kanıt ve Gözlemlenebilirlik (Observability)
+
+**1. Neden "Ne kadar eminsin?" diye sorulmaz?**
+Bir LLM önceki yanıtı üretirken içeride hangi düğümlerin ne kadar yandığına sonradan erişemez. *"Cevabından ne kadar eminsin?"* veya *"Irk/cinsiyet önyargısı oldu mu?"* dediğinde geriye bakmaz; sadece kulağa cevap gibi gelen **yepyeni bir metin üretir**.
+
+**2. İddia değil kanıt iste (`"Show your work"` — *"İşlemini göster"*):**
+* Olgusal iddialarda kaynakça iste ve **her bağlantıyı açıp kontrol et** (bağlantı konuyla ilgili olup o spesifik olguyu hiç içermeyebilir).
+* Alıntıları mutlaka ayrıca arat — olasılıksal üretim birkaç kelimeyi eş anlamlısıyla sessizce değiştirebilir.
+
+**3. Gözlemlenebilirlik (Observability) — Süreci görünür sohbete taşı:**
+* **20 sayfalık PDF vakası:** Cynthia sınıf profilleri PDF'ini Claude'a verdiğinde araç yalnızca ilk 20 sayfayı okuyup bunu gizleyerek tüm sınıfmış gibi yüzde raporu sundu. Tek ek cümle bunu anında yakalar: *"Önce dosyada bulduğun toplam öğrenci sayısını yaz."*
+* **Özet Geri Okutma (Echo Back):** *"Interview Me"* sonunda *"Önce kapsam özetini bana geri oku, onaylamadan işe başlama"* de.
+* **Akıl Yürütme Modelleri (Chain of Thought):** Yanıt vermeden önce kendi içinde çok turlu metin üretip tartar (daha fazla token harcar); Claude ayrıntılı düşünme dökümü, Gemini/ChatGPT ise adım özeti gösterir.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Adım 3/6 — Güven & Gözlemlenebilirlik
+Modele *"Emin misin?"* diye sorma; eski düğüm hesabını göremez. **Kanıt ve kaynak** iste, her linki aç, alıntıları arat ve **Gözlemlenebilirlik** için kayıt sayısı kontrolü + kapsam geri okutma (*echo back*) ekle.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Adım 4/6: Yeni Konu Yeni Sohbet, Bağlam Çürümesi ve Ortada Kaybolma",
+                        fullMarkdown = """
+### Adım 4/6 — Bağlam Yönetimi: Yeni Konu, Bağlam Çürümesi ve Lost in the Middle
+
+**1. Yeni Konu, Yeni Sohbet (`"New topic, new chat"`):**
+Matta 9:17 benzetmesi: *"Yeni şarap yeni tulumlara konur."* Aynı sohbette ilişki tavsiyesi + köri tarifi + kalkülüs ödevi biriktirirsen, her mesajda tüm alakasız geçmiş yeniden işlenir — odak sulanır ve gereksiz elektrik/token harcanır.
+
+**2. Aynı konu ama Bağlam Çürümesi (Context Rot):**
+Aynı kalkülüs sohbetinde kalmak bazen süreklilik sağlasa da sohbet uzadıkça pencere dolmadan bile kalite bozulur:
+* Model **tünel görüşüne** girer.
+* Tek seferlik garip sapmalar kalıcı takıntıya dönüşür (videodaki **SüngerBob benzetmesi** örneği: haftalar önce geçen tek bir espriye takılıp kalması).
+* Kişisel ve hassas uzun sohbetlerde sağlıksız düşünce döngülerini pekiştirebilir.
+
+**3. Ortada Kaybolma (`"Lost in the Middle"`):**
+Stanford'dan Percy Liang ve ekibinin (2023) gösterdiği gibi LLM'ler de insanlar gibi **en başa (Öncelik / Primacy Bias — Sistem İstemi)** ve **en sona (Yenilik / Recency Bias — son mesajın)** daha fazla dikkat verir. Uzun istemlerde en kritik kuralları ortaya gömme; **en başa veya en sona** koy!
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Adım 4/6 — Bağlam Hijyeni
+**Yeni konu = yeni sohbet.** Uzun aynı-konu sohbetlerinde **Bağlam Çürümesi (Context Rot)** ve garip takıntılar başlar; özet alıp taze sohbete geç. Uzun istemlerde kritik kuralları ortaya değil, **en başa veya en sona** yerleştir (*Lost in the Middle*).
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Adım 5/6: Kaynak Yönetimi ve Bağımsız Sesini Korumak",
+                        fullMarkdown = """
+### Adım 5/6 — Kaynak Bilinci ve Bağımsız Sesini Korumak
+
+**1. Etkili = Çevre Dostu = Bütçe Dostu:**
+* **Göreve uygun model ve efor:** 510 kelimelik metni 500'e indirmek veya yazım kontrolü için en ağır akıl yürütme modunu açma.
+* **Hafif girdi:** Elinde metin varsa ekran görüntüsü değil, doğrudan kopyala-yapıştır metin ver.
+* **Doğru araç:** `37 × 45` için hesap makinesi, belgede kelime aramak için `Ctrl+F`, kesin kaynakça için normal arama motoru kullan.
+
+**2. Kendi Zihnini Devretme (Audre Lorde, 1984):**
+Sinir ağındaki en kalın çizgiler yamaçtan aşağı akan dere gibidir — direksiyonu sen çevirmezsen model hep en az dirençli ortalama yola (*"başkalarının fantezilerinin ortalamasına"*) akar.
+
+**3. Bildiğini Koru (Andor & Mini-Ders Defteri):**
+Stajyerlerinin işi kendisinden iyi bildiği o patrona dönüşme. AI senin için bir sorunu çözdüğünde durup *"Bunu bir dahaki sefere kendim nasıl yaparım, adım adım yaz"* de ve küçük bir **mini-ders belgesi** biriktir. Unutma: Becerin sessizce körelirken bunu kendi hissinle fark edemezsin — dışsal bir **duman dedektörü** şarttır.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Adım 5/6 — Kaynak & Bağımsız Ses
+Göreve uygun model/efor seç, ekran görüntüsü yerine düz metin ver, hesap makinesi/Ctrl+F yetiyorsa LLM kullanma. Kalın ortalama çizgilere kapılmamak için kendi fikrini koy ve AI'dan **mini-ders notları** isteyerek becerini koru.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Adım 6/6: Assignment 2 Uygulaması — Modeller, Ayna Testi & Interview Me",
+                        fullMarkdown = """
+### Adım 6/6 — Assignment 2 (Models + Prompting) Pratiği
+
+2. haftanın ödevi üç somut uygulamadan oluşur (hepsi **`2. Deney`** sekmesinde hazır):
+1. **Aynı Görev, Farklı Modeller:** Stanford sürdürülebilirlik komitesi tablosu (`$10.000` bütçe, en fazla `8 saat/hafta`, A–D projeleri) için üretilmiş 3 gerçek yanıtı başarı kriterlerinle körlemesine değerlendir.
+2. **"Ben Nasıl Algılanıyorum?" (Ayna Testi) ve "Bana Soru Sor" (Interview Me):** Anonimleştirilmiş bir yazı örneğini modele analiz ettirip tonu %10 kaydır; ardından karmaşık bir işin için modele en az 15 soru sordurup *Echo-Back* ile kapsam özeti çıkarttır.
+3. **Refleksiyon (Duman Dedektörü):** Keskin tutmak istediğin bir becerini ve körelmeye başladığında seni uyaracak somut alarm mekanizmanı yaz.
+
+> Şimdi **`2. Deney`** sekmesine geçip bu alıştırmaları deneyebilir veya üstten **"Lecture 2'den 3 zorlu soru"** ile kendini sınayabilirsin.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Adım 6/6 — Assignment 2 Özeti
+Pratik 3 adım: (1) Sürdürülebilirlik bütçesi tablosunda 3 yanıtı kör kıyasla, (2) **Ayna Testi** ve **Interview Me** uygula, (3) **Duman Dedektörü** refleksiyonunu yaz. Hepsi **`2. Deney`** sekmesinde!
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_confidence_trap",
+                chipLabel = "Modele 'Ne kadar eminsin?' diye neden sorulmaz?",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Kendini Değerlendirme Yanılsaması",
+                        fullMarkdown = """
+### Modele "Ne Kadar Eminsin?" veya "Önyargı Oldu mu?" Diye Neden Sorulmaz?
+
+Lecture 2'nin en önemli teknik uyarısı budur: **Bir LLM önceki yanıtı üretirken içeride ne olduğunu sonradan göremez.**
+
+**Mekanizma neden çalışmaz?**
+1. **Eski aktivasyonlar kaybolur:** İlk cevabı üretirken katmanlardaki milyonlarca düğümün hangi değerlerle yandığı saklanıp modele verilmez.
+2. **Yeni bir ileri geçiş (forward pass):** Sen *"Bu cevaptan % kaç eminsin?"* dediğinde model geriye dönüp kendi beynini incelemez; sadece bu yeni soruyu bağlam penceresine alıp kulağa mantıklı gelen yepyeni kelimeler tahmin eder.
+3. **Önyargı sorusunda güvenli yalan:** *"İşe alım tavsiyende cinsiyet/ırk önyargısı oldu mu?"* diye sorduğunda model doğru cevabın *"Hayır"* olması gerektiğini bilir ve öyle der — oysa internet ve kitaplardan öğrenilen ağırlıklarda insan dünyasının önyargıları yapısal olarak gömülüdür.
+
+**Bunun yerine ne yapmalısın?**
+* `"Are you sure?"` (*Emin misin?*) yerine **`"Show your work"` (*İşlemini / dayanağını göster*)** de.
+* Olgular için kaynakça iste, her bağlantıyı bizzat açıp iddia gerçekten orada mı kontrol et.
+* Alıntıları ayrı bir arama motorunda teyit et ve dosyaları işlerken **kayıt sayısı kontrolü** (*"kaç öğrenci buldun?"*) gibi gözlemlenebilirlik adımları ekle.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### "Ne Kadar Eminsin?" Tuzağı
+LLM önceki yanıtında hangi düğümlerin yandığına erişemez; *"Emin misin?"* demek sadece yeni bir metin tahmini başlatır. Bunun yerine **kanıt ve kaynak** iste, her linki aç ve **gözlemlenebilirlik** kontrolleri (ör. toplam kayıt sayısı) ekle.
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_context_rot",
+                chipLabel = "Bağlam çürümesi ve 'ortada kaybolma' nasıl önlenir?",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Bağlam Hijyeni, Context Rot ve Lost in the Middle",
+                        fullMarkdown = """
+### Bağlam Çürümesi (Context Rot) ve "Ortada Kaybolma" (Lost in the Middle) Nasıl Önlenir?
+
+Bağlam penceresi çok büyük olsa bile (200K–10M token), her turda **tüm geçmiş tekrar okunduğu için** dağınık geçmiş kaliteyi hızla düşürür.
+
+**1. Bağlam Çürümesi (Context Rot) nedir?**
+* **Alakasız konular karışınca:** İlişki tavsiyesi + köri tarifi + kalkülüs ödevi aynı sohbetteyken odak sulanır ve gereksiz token yanar → Kural: **Yeni Konu, Yeni Sohbet.**
+* **Aynı konuda bile aşırı uzayınca:** Model tünel görüşüne girer, eski ve tek seferlik bir benzetmeye (dersteki *SüngerBob* örneği gibi) garip biçimde takılıp kalır. Çözüm: Sohbet hantallaştığında *"Şu ana kadar vardığımız kararları 10 maddede özetle"* deyip o temiz özetle **yeni bir sohbet** aç.
+
+**2. "Ortada Kaybolma" (Lost in the Middle) nedir?**
+* Stanford'dan Percy Liang ve ekibinin (2023) belgelediği üzere LLM'ler **en baştaki** bilgilere (**Öncelik / Primacy Bias**) ve **en sondaki** bilgilere (**Yenilik / Recency Bias**) daha güçlü dikkat verir.
+* **Pratik çözüm:** Uzun bir İş Kapsamı veya belge verirken *"Asla uydurma, 100 kelimeyi geçme, şu formatta ver"* gibi en kritik kuralları metnin ortasına değil, mutlaka **en başına veya en sonuna** yerleştir.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Context Rot & Lost in the Middle Çözümü
+Yeni konuda mutlaka **yeni sohbet** aç. Aynı konuda sohbet uzayıp takıntı üretmeye başlarsa kısa bir özet alıp temiz sohbete geç. Uzun istemlerde en önemli kuralları ortaya gömme — **en başa veya en sona** koy.
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_three_questions",
+                chipLabel = "Bana Lecture 2'den 3 zorlu soru sor",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Soru 1/3 — 20 Sayfalık PDF & Gözlemlenebilirlik",
+                        fullMarkdown = """
+### Zorlu Soru 1 / 3 — Sessiz Kesinti Tuzağı
+
+Bir arkadaşın 150 kişilik müşteri anketi PDF'ini yapay zekâya yüklüyor, güzel bir yüzde tablosu alıyor ve güvenmek için sohbetin altına *"Bu raporun doğruluğundan 10 üzerinden kaç eminsin?"* diye soruyor. Model *"10 üzerinden 9,5 eminim"* diyor.
+
+Lecture 2'deki **Güven** ve **Gözlemlenebilirlik (Observability)** ilkelerine göre bu yaklaşımda iki ayrı hata var. İkisini de tespit edip yerine hangi somut kontrolü koyardın?
+
+*Cevabını zihninde kur, hazır olunca **Devam Et →** butonuna dokun.*
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Soru 1 / 3
+150 kişilik PDF'i özetlettikten sonra modele *"Ne kadar eminsin?"* diye sormak neden yanlış? Bunun yerine hangi **gözlemlenebilirlik** kontrolünü eklerdin?
+
+*Cevap ve 2. soru için **Devam Et →**.*
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Cevap 1 & Soru 2/3 — Rol Atama vs. Temellendirme",
+                        fullMarkdown = """
+### Soru 1'in Cevabı
+1. **Hata 1:** Modele güven puanı sormak anlamsızdır; model kendi eski düğüm aktivasyonlarını göremez, sadece kulağa ikna edici gelen yeni metin üretir.
+2. **Hata 2:** Arka plandaki PDF okuyucu dosyanın sadece ilk 20 sayfasını okumuş olabilir (Cynthia'nın sınıf profilleri vakası).
+* **Doğru çözüm:** İstemin başına *"Önce dosyada bulduğun toplam kişi sayısını ve son sayfadaki kaydın adını yaz, sonra yüzdeleri hesapla"* gibi dışarıdan doğrulanabilir bir **gözlemlenebilirlik kontrolü** eklemek.
+
+---
+
+### Zorlu Soru 2 / 3 — Rol Atamanın Sınırı
+
+Bir şirketin özel iç mevzuatı hakkında yeni işe giren bir uzman, modele şu istemi veriyor:
+> *"20 yıllık kıdemli şirket hukuk müşavirimiz gibi davran ve şirketimizin 2026 uzaktan çalışma ödeneği kurallarına göre bana kesin yanıt ver."*
+
+Model son derece kendinden emin bir yanıt veriyor ama kurallar şirketin gerçek politikasıyla uyuşmuyor. Lecture 2'deki **Rol Atama** ile **Temellendirme (Grounding)** ayrımına göre sorun nerede?
+
+*Hazır olunca **Devam Et →** butonuna dokun.*
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Cevap 1
+Model kendi kesinliğini ölçemez; ayrıca PDF kısmen okunmuş olabilir. *"Toplam kaç kayıt buldun?"* gibi dışarıdan doğrulanabilir bir **gözlemlenebilirlik** kontrolü eklenmelidir.
+
+---
+
+### Soru 2 / 3
+Modele *"20 yıllık hukuk müşavirimiz gibi davran"* deyip şirket içi özel politikayı sormak neden yanlış sonuç verir? **Rol atama** ile **Temellendirme (Grounding)** farkı nedir?
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Cevap 2 & Soru 3/3 — Bağlam Çürümesi ve Kalın Çizgiler",
+                        fullMarkdown = """
+### Soru 2'nin Cevabı
+**Rol atama** yalnızca modelin eğitim verisinde zaten var olan genel hukuk üslubuna ve bilgisine spot ışığı tutar; şirketin gizli/yeni 2026 iç mevzuatını yoktan var edemez. Doğru çözüm **Temellendirme (Grounding)** yapmaktır: şirketin gerçek 2026 yönetmelik belgesini isteme ekleyip *"yalnızca bu belgedeki kurallara dayan, belgede yoksa bilmediğini söyle"* kuralını koymak.
+
+---
+
+### Zorlu Soru 3 / 3 — Ortada Kaybolma & Bağımsız Ses
+
+Çok uzun bir proje planı sohbetinde, kullanıcının 12 paragraflık isteminin 6. paragrafına gömdüğü *"Asla İngilizce jargon kullanma ve 100 kelimeyi geçme"* kuralını model sürekli çiğniyor; üstelik her cevap birbirinin kopyası sıkıcı ve klişe ifadelerle dolu.
+
+Bu iki sorunu Lecture 2'deki **(a) Lost in the Middle** ve **(b) kalın olasılık çizgileri / Audre Lorde uyarısı** kavramlarıyla nasıl açıklar ve nasıl çözersin?
+
+*Son cevap ve kapanış için **Devam Et →** butonuna dokun.*
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Cevap 2
+Rol atama eğitimde olmayan iç bilgiyi getiremez; gerçek şirket belgesini bağlama koyarak **Temellendirme (Grounding)** yapmak gerekir.
+
+---
+
+### Soru 3 / 3
+12 paragraflık istemin 6. paragrafındaki kısıt neden unutuluyor ve çıktılar neden hep aynı klişe ortalamaya kayıyor? Nasıl düzeltirsin?
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Cevap 3 & Kapanış",
+                        fullMarkdown = """
+### Soru 3'ün Cevabı
+* **6. paragraftaki kuralın unutulması (`Lost in the Middle`):** LLM'ler en başa (Öncelik) ve en sona (Yenilik) çok daha yüksek dikkat verir; ortadaki kurallar kolayca gözden kaçar. Çözüm: En kritik kısıtları istemin **en başına veya en sonuna** taşımak (ve gereksiz eski geçmiş varsa yeni sohbet açmak).
+* **Klişe ortalama çıktılar (Kalın çizgiler & Audre Lorde):** Kendi net bakış açını, hedef kitleni ve kendi yazı örneklerini vermezsen model yamaçtan aşağı akan dere gibi en kalın olasılık çizgilerine — yani *"başkalarının ortalamasına"* — sürüklenir. Çözüm: Net bir **İş Kapsamı (Scope of Work)** + kendi üslup örneklerinle (**Grounding**) modeli o kalın çizgilerden dışarı çekmek.
+
+**Tebrikler — Lecture 2'nin 3 çekirdek sorusunu tamamladın!**
+Şimdi **`2. Deney`** sekmesinde Stanford sürdürülebilirlik tablosunu ve *"Bana Soru Sor" (Interview Me)* kalıbını canlı deneyebilirsin.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Cevap 3 & Kapanış
+Ortadaki kural **Lost in the Middle** yüzünden kaçar — kritik kısıtları en başa veya en sona al. Klişeden çıkmak için kendi fikrini, **İş Kapsamını** ve kendi yazı örneklerini (**Grounding**) vererek modeli kalın ortalama çizgilerden çek. Tebrikler!
+                        """.trimIndent()
+                    )
+                )
+            )
+        )
+    )
+
+    // ---------------------------------------------------------------------
+    // MODULE 2 — ENGLISH (EN)
+    // ---------------------------------------------------------------------
+    private fun buildModule2En(): OfflineTutorPack = OfflineTutorPack(
+        moduleId = 2,
+        topics = listOf(
+            OfflineTutorTopic(
+                id = "m2_from_scratch",
+                chipLabel = "Teach Lecture 2 from scratch in full depth",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Step 1/6: Good Prompting, System Prompts & Grounding",
+                        fullMarkdown = """
+### Step 1/6 — Good Prompting, System Prompts & Grounding
+
+Opening with *Alice in Wonderland* (1865), Cynthia Bailey shows why clear intent matters: without direction, you either settle for generic *slop* or burn 30 turns getting there.
+
+* **Natural voice:** Don't contort your writing into robotic or legalistic prompt-speak—technology should adapt to the human. Even Anthropic's public Claude **System Prompt** (prepended invisibly at the top of your context window—an example of AI **Transparency**) uses direct, plain human prose.
+* **Role prompting** (*"seasoned real estate agent"*): Spotlights an existing corner of trained weights; it cannot conjure knowledge absent from training.
+* **Grounding:** Provide your own writing samples and concrete fact sheets rather than describing your style abstractly—preserving your voice while reducing (never eliminating) hallucinations.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Step 1/6 — Voice, Roles & Grounding
+Write naturally and directly. **Role assignment** spotlights existing training weights, while **Grounding** with concrete samples and fact sheets preserves your voice and reduces hallucinations.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Step 2/6: Scope of Work, 'Interview Me' & Postmortem",
+                        fullMarkdown = """
+### Step 2/6 — Delegation: Scope of Work, "Interview Me" & Prompt Postmortem
+
+Industry AI super-users compare prompting to delegating to a **smart, eager new intern** who doesn't yet know your norms:
+1. **Scope of Work:** Spell out **What** (goal), **Who** (your role + audience), **Why** (occasion/impact), **How** (constraints, grounding sources, format), and **Rubric** (acceptance criteria).
+2. **"Interview Me" pattern:** When requirements feel fuzzy, state a high-level goal and ask the AI to ask **at least 10–15 questions** first to uncover *unknown unknowns* (or draft a spec and ask for 3 clarifying questions).
+3. **Prompt Postmortem:** Once a long iterative exchange hits the mark, ask for a standalone reusable prompt that achieves the same output on the first try—saving time, tokens, and data-center energy.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Step 2/6 — Scope of Work, Interview Me & Postmortem
+Give a 5-part **Scope of Work** when clear, use **Interview Me** to uncover missing requirements, and distill winning runs into a reusable **Prompt Postmortem**.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Step 3/6: Trust, Evidence & Observability",
+                        fullMarkdown = """
+### Step 3/6 — Trust, Evidence & Observability
+
+* **Never ask an LLM to self-audit:** Asking *"Rate your confidence"* or *"Did bias sway your advice?"* starts a brand-new text generation pass with zero access to prior node activations.
+* **Demand evidence, not assertions:** Prefer *"Show your work"* over *"Are you sure?"*. Open every citation yourself and search exact quotes separately.
+* **Observability:** Move intermediate checks out of the black box into visible chat—like adding *"Tell me the total number of students you found"* (catching Claude's silent 20-page PDF cutoff) or **echoing back** a Scope of Work summary for approval before execution.
+* **Reasoning models (Chain of Thought):** Iterate internally before replying (higher token cost); Claude exposes near-transcript reasoning while Gemini/ChatGPT show structured outlines.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Step 3/6 — Trust & Observability
+Skip self-reported confidence scores. Ask for evidence, verify citations/quotes, and add **observability** checks (record counts, echo-back summaries, and inspecting reasoning traces).
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Step 4/6: New Topic New Chat, Context Rot & Lost in the Middle",
+                        fullMarkdown = """
+### Step 4/6 — Context Hygiene: New Topic, Context Rot & Lost in the Middle
+
+* **New Topic, New Chat:** Quoting Matthew 9:17 (*"new wine into new bottles"*), never keep relationship advice, curry recipes, and calculus in one thread—all prior tokens are re-sent every turn.
+* **Context Rot:** Even on the same topic, marathon threads cause tunnel vision, strange lingering fixations (like a one-off SpongeBob analogy returning weeks later), and unnecessary compute.
+* **Lost in the Middle (Percy Liang / Stanford 2023):** Models exhibit **primacy bias** (strong attention at the top) and **recency bias** (strong attention at the end). Put your highest-priority constraints at the very beginning or very end of long prompts.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Step 4/6 — Context Management
+Start a **new chat** for every new topic. Refresh long same-topic threads to prevent **Context Rot**, and place critical rules at the top or bottom to avoid **Lost in the Middle**.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Step 5/6: Resource Management & Independent Voice",
+                        fullMarkdown = """
+### Step 5/6 — Resources & Protecting Your Independent Voice
+
+* **Effective = Environmentally friendly = Budget-friendly:** Match model size/effort to task complexity, paste raw text instead of text screenshots, and use calculators or `Ctrl+F` when LLMs add nothing.
+* **Know what you want (Audre Lorde, 1984):** Undirected AI flows downhill along the thickest probability lines—giving you the average of *"other people's fantasies."*
+* **Guard what you know (Andor & Mini-Lesson Log):** After AI solves something for you, ask it to explain step-by-step how you can do it yourself next time, keep a mini-lesson doc, and set up a personal **smoke detector** against silent skill atrophy.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Step 5/6 — Resources & Independent Voice
+Match effort to task, avoid heavy screenshots, skip LLMs for basic tools. Keep steering with your own point of view and build mini-lesson logs + a skill smoke detector.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Step 6/6: Assignment 2 Lab Overview",
+                        fullMarkdown = """
+### Step 6/6 — Putting Lecture 2 to Work (Assignment 2)
+
+Open the **`2. Lab`** tab to practice all three parts of **Assignment 2 (Models + Prompting)**:
+1. Blind comparison of 3 authentic responses on the Stanford sustainability pilot budget (`$10,000`, `≤ 8 hrs/wk`).
+2. **"How am I perceived?"** (anonymized writing sample) + **"Interview Me"** multi-turn lab with echo-back.
+3. **Smoke Detector Reflection** on keeping one skill sharp.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Step 6/6 — Assignment 2 Practice
+Try the sustainability budget comparison, **How am I perceived?**, **Interview Me**, and **Smoke Detector** reflection in the **`2. Lab`** tab.
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_confidence_trap",
+                chipLabel = "Why shouldn't you ask 'How confident are you?'",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "The Self-Reflection Illusion",
+                        fullMarkdown = """
+### Why You Shouldn't Ask an LLM "How Confident Are You?"
+
+An LLM has **zero mechanical access** to the node activations from its previous answer. Asking *"Rate your confidence"* or *"Did bias influence your advice?"* merely starts a brand-new forward pass that predicts plausible-sounding reassurance.
+
+**What to do instead:**
+* Ask for **evidence, not assertions** (*"Show your work"* over *"Are you sure?"*).
+* Open and verify every citation; search quotes separately.
+* Add **observability checks** (like reporting total records read in a PDF or echoing back a Scope of Work before starting).
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Why Self-Confidence Prompts Fail
+LLMs cannot inspect past node activations—they just generate a fresh plausible-sounding answer. Demand citations, verify quotes, and add **observability** checks instead.
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_context_rot",
+                chipLabel = "How do I prevent Context Rot & Lost in the Middle?",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Context Hygiene & Attention Placement",
+                        fullMarkdown = """
+### Preventing Context Rot & Lost in the Middle
+
+1. **New topic = new chat:** Every turn re-sends the whole thread. Don't mix unrelated tasks in one window.
+2. **Defeat Context Rot on long single-topic threads:** When answers get tunnel-visioned or fixate on old side remarks (like a stray SpongeBob analogy), distill key state into a short summary and start a clean chat.
+3. **Defeat Lost in the Middle:** Because LLMs favor the beginning (**primacy bias**) and end (**recency bias**), put non-negotiable rules and rubrics at the very top or very bottom of long prompts.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Defeating Context Rot & Lost in the Middle
+Open a new chat for new topics, periodically summarize and reset long threads, and place critical constraints at the very start or end of long prompts.
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_three_questions",
+                chipLabel = "Quiz me with 3 tough Lecture 2 questions",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Question 1/3 — Silent PDF Truncation",
+                        fullMarkdown = """
+### Tough Question 1 / 3 — Observability Check
+
+A colleague uploads a 150-row survey PDF, gets clean percentages, and asks the bot *"How confident are you (1–10)?"* It answers *"9.5/10."* Identify the two flaws here and propose one concrete observability check.
+
+Tap **Continue →** when ready.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Question 1 / 3
+Why is asking *"How confident are you?"* on a 150-row PDF summary flawed, and what observability check fixes it? Tap **Continue →**.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Answer 1 & Question 2/3 — Role vs. Grounding",
+                        fullMarkdown = """
+### Answer 1
+(1) Self-rated confidence is just a fresh text generation with no access to past calculations. (2) Like Cynthia's 20-page Claude PDF incident, the tool may have silently truncated the file. Fix: require *"First state the total number of respondents found in the file."*
+
+---
+
+### Tough Question 2 / 3 — Role Assignment Limit
+
+Prompting *"Act as our 20-year General Counsel and explain our new 2026 remote stipend policy"* returns a confident—but wrong—answer. Using **Role Prompting vs. Grounding**, why did this fail?
+
+Tap **Continue →**.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Answer 1
+Self-confidence scores are meaningless and files can truncate silently; ask for total records parsed first.
+
+---
+
+### Question 2 / 3
+Why can't *"Act as our General Counsel"* answer a private 2026 company policy accurately?
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Answer 2 & Question 3/3 — Lost in the Middle & Voice",
+                        fullMarkdown = """
+### Answer 2
+Role prompting only spotlights existing trained patterns—it cannot summon private facts not in training data. You must **ground** the model by supplying the actual policy document with a strict *"use only this document"* rule.
+
+---
+
+### Tough Question 3 / 3 — Buried Constraints & Generic Prose
+
+In a 12-paragraph prompt, a strict 100-word limit buried in paragraph 6 is repeatedly ignored, and the output feels bland and cliché. Diagnose both issues using Lecture 2 concepts.
+
+Tap **Continue →** for the final answer.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Answer 2
+Roles spotlight training data, not private facts—use **Grounding** with the actual document.
+
+---
+
+### Question 3 / 3
+Why is a rule buried in paragraph 6 ignored and why does the prose sound cliché?
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Answer 3 & Wrap-Up",
+                        fullMarkdown = """
+### Answer 3
+* **Ignored middle rule (`Lost in the Middle`):** Primacy and recency bias starve the middle of long prompts—move critical constraints to the top or bottom.
+* **Cliché output (Thickest lines / Audre Lorde):** Without your own point of view, Scope of Work, and voice samples (**Grounding**), the model drifts down the path of least resistance into generic averages.
+
+**All 3 Lecture 2 questions complete!** Test these techniques live in the **`2. Lab`** tab.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Answer 3 & Wrap-Up
+Move buried rules to the top/bottom (**Lost in the Middle**), and supply your own **Scope of Work** + **Grounding** samples to pull off generic thick lines. All 3 questions complete!
+                        """.trimIndent()
+                    )
+                )
+            )
+        )
+    )
+
+    // ---------------------------------------------------------------------
+    // MODULE 2 — RUSSIAN (RU)
+    // ---------------------------------------------------------------------
+    private fun buildModule2Ru(): OfflineTutorPack = OfflineTutorPack(
+        moduleId = 2,
+        topics = listOf(
+            OfflineTutorTopic(
+                id = "m2_from_scratch",
+                chipLabel = "Объясни Лекцию 2 с нуля и глубоко",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Шаг 1/6: Хороший промпт, системный промпт и заземление",
+                        fullMarkdown = """
+### Шаг 1/6 — Что такое хороший промпт? Живой язык, роли и заземление (Grounding)
+
+Лекция 2 открывается сценой из *«Алисы в Стране чудес»* (1865): без ясной цели вы либо получите шаблонный текст (*slop*), либо потратите 30 попыток.
+
+* **Естественный язык:** Не ломайте свой голос под «машинный» стиль — инструмент должен подстраиваться под человека. Даже публичный **System Prompt** Claude от Anthropic написан простым человеческим языком (и его публикация — пример **прозрачности**).
+* **Роль** (*«опытный риелтор»*): направляет свет на уже обученную часть весов, но не создаёт новых фактов.
+* **Заземление (Grounding):** дайте 5 образцов своих текстов и лист фактов с запретом выдумывать — это сохранит ваш стиль и снизит риск галлюцинаций.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Шаг 1/6 — Язык, роли и заземление
+Пишите просто и прямо. **Роль** подсвечивает нужную область обучения, а **заземление (Grounding)** на ваших примерах и фактах сохраняет голос и точность.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Шаг 2/6: Объём работ, 'Interview Me' и разбор промпта",
+                        fullMarkdown = """
+### Шаг 2/6 — Делегирование: Scope of Work, «Interview Me» и Prompt Postmortem
+
+Продвинутые пользователи сравнивают работу с ИИ с постановкой задачи **умному новому стажёру**:
+1. **Объём работ (Scope of Work):** **Что** (цель), **Кто** (ваша роль и аудитория), **Зачем** (эффект), **Как** (ограничения, источники, формат) и **Критерии качества (Rubric)**.
+2. **«Проинтервьюируй меня» (Interview Me):** если требования ещё туманны, попросите ИИ задать **минимум 10–15 вопросов** до старта, чтобы выявить скрытые пробелы.
+3. **Разбор промпта (Prompt Postmortem):** после долгой серии правок попросите сжать всю переписку в один чистый промпт для получения такого результата с первой попытки — экономия времени, токенов и энергии.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Шаг 2/6 — Scope of Work, Interview Me и Postmortem
+Пишите **Объём работ** из 5 пунктов; при неясности включайте **Interview Me**; удачный итог закрепляйте через **Prompt Postmortem**.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Шаг 3/6: Доверие, доказательства и наблюдаемость",
+                        fullMarkdown = """
+### Шаг 3/6 — Доверие, доказательства и наблюдаемость (Observability)
+
+* **Не спрашивайте «Насколько ты уверен?»:** модель не видит активации узлов из прошлого ответа — она просто генерирует новый правдоподобный текст.
+* **Доказательства вместо заверений:** просите *"Покажи ход работы"*, открывайте каждую ссылку и проверяйте цитаты отдельным поиском.
+* **Наблюдаемость (Observability):** выносите промежуточные проверки в чат — например, *"Сначала назови общее число студентов в файле"* (после реального случая, когда PDF-ридер Claude молча обрезал файл на 20-й странице) и пересказ требований (*Echo Back*) до старта.
+* **Рассуждающие модели (Chain of Thought):** итерируют внутренне перед ответом; Claude показывает подробный ход мыслей, а Gemini и ChatGPT — краткий план шагов.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Шаг 3/6 — Доверие и наблюдаемость
+Не просите оценки уверенности. Требуйте ссылки, проверяйте цитаты и добавляйте проверки **наблюдаемости** (число записей, пересказ требований до старта).
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Шаг 4/6: Новая тема — новый чат, гниение контекста и потеря середины",
+                        fullMarkdown = """
+### Шаг 4/6 — Управление контекстом
+
+* **Новая тема — новый чат** (*«новое вино в новые мехи»*): не смешивайте советы по отношениям, рецепт карри и матанализ — вся старая история пересылается заново на каждом шаге.
+* **Гниение контекста (Context Rot):** даже в одной теме слишком длинный чат ведёт к туннельному зрению и странным фиксациям (пример с Губкой Бобом из лекции).
+* **Потеря середины (Lost in the Middle, Перси Лян / Стэнфорд 2023):** модели сильнее реагируют на **начало** (эффект первичности) и **конец** (эффект недавности). Главные правила ставьте в самое начало или в самый конец длинного промпта.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Шаг 4/6 — Гигиена контекста
+Новая тема = новый чат. В длинных темах обновляйте чат с краткой выжимкой (**Context Rot**), а ключевые правила ставьте в начало или конец (**Lost in the Middle**).
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Шаг 5/6: Ресурсы и сохранение собственного голоса",
+                        fullMarkdown = """
+### Шаг 5/6 — Ресурсы и независимый голос
+
+* **Эффективно = Экологично = Экономно:** подбирайте размер модели и уровень усилий под задачу, вставляйте текст вместо скриншотов и используйте калькулятор / `Ctrl+F` там, где LLM не нужен.
+* **Знайте, чего хотите (Одри Лорд, 1984):** без вашего направления ИИ течёт по самым «толстым» линиям обучения к усреднённому шаблону.
+* **Берегите навыки (Андор и мини-уроки):** после сложной задачи просите ИИ расписать, как сделать это самостоятельно, ведите документ мини-уроков и заведите «детектор дыма» от тихого притупления навыков.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Шаг 5/6 — Ресурсы и свой голос
+Подбирайте модель под задачу, вставляйте текст вместо скриншотов. Сохраняйте собственную позицию, ведите журнал мини-уроков и настройте детектор утраты навыков.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Шаг 6/6: Практика Assignment 2",
+                        fullMarkdown = """
+### Шаг 6/6 — Практика Assignment 2 (Models + Prompting)
+
+Во вкладке **`2. Опыт`** вас ждут все 3 части задания:
+1. Слепое сравнение 3 реальных ответов по бюджету Стэнфорда (`$10,000`, `≤ 8 ч/нед`).
+2. **«Как меня воспринимают?»** (с обезличенным текстом) и интерактивный режим **«Interview Me»**.
+3. Рефлексия **«Детектор дыма»** для сохранения ключевого навыка.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Шаг 6/6 — Практика Assignment 2
+Переходите во вкладку **`2. Опыт`**: сравнение 3 ответов по бюджету, зеркало стиля, **Interview Me** и рефлексия.
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_confidence_trap",
+                chipLabel = "Почему нельзя спрашивать «Насколько ты уверен?»",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Иллюзия самооценки модели",
+                        fullMarkdown = """
+### Почему бесполезно спрашивать «Насколько ты уверен?»
+
+LLM физически не имеет доступа к активациям узлов из прошлого ответа. Вопрос про уверенность или предвзятость лишь запускает **новый проход генерации** правдоподобных слов.
+
+**Что делать вместо этого:**
+* Требуйте доказательств (*«Покажи ход работы»*), открывайте все ссылки и проверяйте цитаты поиском.
+* Добавляйте проверки **наблюдаемости**: контрольное число записей в PDF и пересказ требований (*Echo Back*) до начала работы.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Ловушка самооценки
+Модель не видит свои прошлые вычисления и просто генерирует новый убедительный текст. Просите ссылки, проверяйте цитаты и добавляйте проверки **наблюдаемости**.
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_context_rot",
+                chipLabel = "Как избежать гниения контекста и потери середины?",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Гигиена контекста",
+                        fullMarkdown = """
+### Защита от Context Rot и Lost in the Middle
+
+1. **Новая тема — новый чат:** вся старая переписка отправляется на каждом шаге.
+2. **Обновляйте длинные чаты:** когда в одной теме появляются туннельное зрение и навязчивые аналогии, сожмите итоги в короткое резюме и начните чистый чат.
+3. **Учитывайте Lost in the Middle:** самые важные правила и ограничения ставьте в **самое начало** или **самый конец** длинного промпта.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Защита от Context Rot и Lost in the Middle
+Открывайте новый чат для новой темы, периодически переносите краткую выжимку в свежий чат и ставьте главные правила в начало или конец промпта.
+                        """.trimIndent()
+                    )
+                )
+            ),
+            OfflineTutorTopic(
+                id = "m2_three_questions",
+                chipLabel = "Задай 3 сложных вопроса по Лекции 2",
+                steps = listOf(
+                    OfflineTutorStep(
+                        title = "Вопрос 1/3 — Тихая обрезка PDF",
+                        fullMarkdown = """
+### Сложный вопрос 1 / 3 — Наблюдаемость
+
+Коллега загрузил PDF на 150 анкет, получил проценты и спросил ИИ: *«Насколько ты уверен (из 10)?»* — бот ответил *«9,5 из 10»*. Назовите две ошибки в этом подходе и предложите одну проверку наблюдаемости.
+
+Нажмите **Далее →**, когда будете готовы.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Вопрос 1 / 3
+Почему вопрос про уверенность по отчёту из PDF на 150 анкет ошибочен и какая проверка наблюдаемости поможет? Нажмите **Далее →**.
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Ответ 1 и Вопрос 2/3 — Роль vs. Заземление",
+                        fullMarkdown = """
+### Ответ 1
+(1) Модель не видит прошлых вычислений и не умеет честно оценивать уверенность. (2) PDF-ридер мог молча обрезать файл (как в случае с 20 страницами у Синтии). Решение: попросить сначала назвать **общее число анкет**, найденных в файле.
+
+---
+
+### Сложный вопрос 2 / 3 — Предел ролей
+
+Промпт *«Представь, что ты наш главный юрист со стажем 20 лет, и расскажи наши новые внутренние правила 2026 года»* даёт уверенный, но неверный ответ. В чём причина с точки зрения **роли и заземления (Grounding)**?
+
+Нажмите **Далее →**.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Ответ 1
+Оценка уверенности бессмысленна, а файл мог обрезаться; нужно запросить число найденных записей.
+
+---
+
+### Вопрос 2 / 3
+Почему роль «главного юриста» не поможет точно ответить про закрытые внутренние правила 2026 года?
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Ответ 2 и Вопрос 3/3 — Середина и шаблоны",
+                        fullMarkdown = """
+### Ответ 2
+Роль подсвечивает только то, что уже было в обучающих данных, но не знает внутренних документов компании. Нужно **заземление (Grounding)** — приложить реальный регламент и запретить домыслы.
+
+---
+
+### Сложный вопрос 3 / 3 — Забытое правило и клише
+
+В промпте на 12 абзацев правило «не более 100 слов» в 6-м абзаце постоянно нарушается, а тексты выходят безликими и шаблонными. Как объяснить обе проблемы по Лекции 2?
+
+Нажмите **Далее →** для итогового ответа.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Ответ 2
+Роль не создаёт закрытых фактов — нужно **заземление** реальным документом.
+
+---
+
+### Вопрос 3 / 3
+Почему правило в 6-м абзаце теряется, а текст выходит шаблонным?
+                        """.trimIndent()
+                    ),
+                    OfflineTutorStep(
+                        title = "Ответ 3 и итог",
+                        fullMarkdown = """
+### Ответ 3
+* **Забытое правило (`Lost in the Middle`):** внимание сильнее в начале и в конце — перенесите критические ограничения в начало или конец.
+* **Шаблонный текст (толстые линии / Одри Лорд):** без чёткого **Объёма работ** и образцов вашего стиля (**Grounding**) модель скатывается к усреднённому шаблону.
+
+**Все 3 вопроса по Лекции 2 пройдены!** Попробуйте эти приёмы во вкладке **`2. Опыт`**.
+                        """.trimIndent(),
+                        summaryMarkdown = """
+### Ответ 3 и итог
+Перенесите правило в начало/конец (**Lost in the Middle**) и дайте чёткий **Объём работ** + образцы стиля (**Grounding**). Все 3 вопроса завершены!
+                        """.trimIndent()
+                    )
+                )
+            )
+        )
+    )
+
 }
