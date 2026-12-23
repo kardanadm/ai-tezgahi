@@ -73,7 +73,8 @@ fun AiTezgahiApp(repo: AppRepository, client: AiEngineClient) {
                         client = client,
                         glossary = curriculum.glossary,
                         onOpenGlossary = openGlossary,
-                        onBack = { activeModuleId = null }
+                        onBack = { activeModuleId = null },
+                        onOpenEngineSettings = { activeModuleId = null; activeTab = MainTab.ENGINES }
                     )
                     8 -> if (openModule8SpecialLab) {
                         Module8EvalScreen(

@@ -166,6 +166,7 @@ private object Module1SessionState {
 
     val tutorInput = mutableStateOf("")
     val tutorMessages = mutableStateOf(listOf<M1ChatMsg>())
+    val offlineTutorSession = OfflineTutorSession()
 
     var lessonScrollPos: Int = 0
     var labScrollPos: Int = 0
@@ -195,7 +196,8 @@ fun Module1RealScreen(
     client: AiEngineClient,
     glossary: List<GlossaryTerm>,
     onOpenGlossary: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenEngineSettings: () -> Unit = onBack
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -351,16 +353,17 @@ fun Module1RealScreen(
     }
 
     fun sendTutorTurn(userMsg: String) {
-        if (userMsg.isBlank() || tutorRunning) return
-        val updatedHistory = tutorMessages + M1ChatMsg(true, userMsg.trim())
+        val trimmed = userMsg.trim()
+        if (trimmed.isBlank() || tutorRunning) return
+        if (OfflineTutorRepository.isOfflineMode(engineConfig)) return
+        // Avoid accidental duplicate back-to-back identical user messages
+        val lastMsg = tutorMessages.lastOrNull()
+        if (lastMsg != null && lastMsg.isUser && lastMsg.text == trimmed) return
+
+        val updatedHistory = tutorMessages + M1ChatMsg(true, trimmed)
         tutorMessages = updatedHistory
         tutorInput = ""
         tutorError = null
-
-        if (engineConfig.provider == AiProvider.BRIDGE) {
-            tutorError = strings.bridgeReadyNote
-            return
-        }
 
         val usedTag = activeModelLabel(engineConfig)
         tutorRunning = true
@@ -1385,6 +1388,18 @@ fun Module1RealScreen(
             }
 
             else -> {
+                if (OfflineTutorRepository.isOfflineMode(engineConfig)) {
+                    OfflineTutorPanel(
+                        moduleId = 1,
+                        lang = lang,
+                        isWide = isWide,
+                        fullLessonMode = fullLessonMode,
+                        onFullLessonModeChange = { fullLessonMode = it },
+                        session = Module1SessionState.offlineTutorSession,
+                        scrollState = tutorScroll,
+                        onOpenEngineSettings = onOpenEngineSettings
+                    )
+                } else {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1595,6 +1610,7 @@ fun Module1RealScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }
